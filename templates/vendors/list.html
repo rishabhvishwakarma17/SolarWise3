@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Certified Solar Installation Contractors - SolarWise{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+
+  <!-- Page Header -->
+  <div style="margin-bottom: 2.5rem;">
+    <h1 style="font-size: 2.3rem; margin-bottom: 0.5rem;">Certified Rooftop Solar Installers</h1>
+    <p style="color: var(--text-muted); font-size: 1.05rem;">
+      Browse, compare, and book certified solar installation companies verified for quality, safety, and warranties.
+    </p>
+  </div>
+
+  <!-- Filter & Search Controls -->
+  <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    
+    <!-- Tier Filter Tabs -->
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Partner Tier:</span>
+      <a href="?sort={{ current_sort }}" class="btn btn-sm {% if current_tier == 'All' %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+      <a href="?tier=Platinum&sort={{ current_sort }}" class="btn btn-sm {% if current_tier == 'Platinum' %}btn-primary{% else %}btn-outline{% endif %}">Platinum</a>
+      <a href="?tier=Gold&sort={{ current_sort }}" class="btn btn-sm {% if current_tier == 'Gold' %}btn-primary{% else %}btn-outline{% endif %}">Gold</a>
+      <a href="?tier=Silver&sort={{ current_sort }}" class="btn btn-sm {% if current_tier == 'Silver' %}btn-primary{% else %}btn-outline{% endif %}">Silver</a>
+    </div>
+
+    <!-- Search & Sort -->
+    <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+      <!-- Sort dropdown -->
+      <form method="GET" style="display: flex; align-items: center; gap: 0.5rem;">
+        {% if current_tier != 'All' %}
+          <input type="hidden" name="tier" value="{{ current_tier }}">
+        {% endif %}
+        <label style="font-size: 0.85rem; color: var(--text-muted);">Sort:</label>
+        <select name="sort" class="form-select" onchange="this.form.submit();" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+          <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Highest Rating</option>
+          <option value="cost_low" {% if current_sort == 'cost_low' %}selected{% endif %}>Lowest Cost / kW</option>
+          <option value="speed" {% if current_sort == 'speed' %}selected{% endif %}>Fastest Install</option>
+        </select>
+      </form>
+
+      <!-- Search Input -->
+      <form method="GET" style="display: flex; gap: 0.4rem;">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search vendor name or city..." class="form-control" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; width: 220px;">
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Vendors Grid -->
+  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.75rem;">
+    {% for vendor in vendors %}
+      <div style="background: #ffffff; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); padding: 1.8rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition);">
+        <div>
+          <!-- Header with tier & rating -->
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+            <span class="badge-tier badge-{{ vendor.tier|lower }}">{{ vendor.tier }} Tier</span>
+            <div class="rating-stars">
+              <span>★</span>
+              <strong>{{ vendor.rating }}</strong>
+              <span style="color: var(--text-light); font-size: 0.8rem;">({{ vendor.reviews_count }} verified reviews)</span>
+            </div>
+          </div>
+
+          <h3 style="font-size: 1.3rem; margin-bottom: 0.35rem;">
+            <a href="{% url 'vendor_detail' vendor.id %}" style="color: var(--color-primary);">{{ vendor.name }}</a>
+          </h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            {{ vendor.tagline }}
+          </p>
+
+          <!-- Specifications Box -->
+          <div style="background: var(--bg-main); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.85rem;">
+            <div>
+              <span style="color: var(--text-muted); display: block;">Turnkey Cost:</span>
+              <strong style="color: #059669; font-size: 1.05rem;">₹{{ vendor.base_cost_per_kw|floatformat:0 }} / kW</strong>
+            </div>
+            <div>
+              <span style="color: var(--text-muted); display: block;">Turnaround Time:</span>
+              <strong style="color: var(--color-primary); font-size: 1.05rem;">{{ vendor.installation_days }} Days</strong>
+            </div>
+            <div>
+              <span style="color: var(--text-muted); display: block;">Performance Warranty:</span>
+              <strong>{{ vendor.warranty_years }} Years</strong>
+            </div>
+            <div>
+              <span style="color: var(--text-muted); display: block;">Panel Efficiency:</span>
+              <strong>{{ vendor.efficiency_rating }}%</strong>
+            </div>
+          </div>
+
+          <!-- Badges -->
+          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem;">
+            {% for badge in vendor.get_badge_list %}
+              <span style="background: #ffffff; border: 1px solid var(--border-light); font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--text-muted);">
+                {{ badge }}
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+          <a href="{% url 'vendor_detail' vendor.id %}" class="btn btn-outline" style="flex: 1;">View Details</a>
+          <button type="button" class="btn btn-solar btn-open-quote-modal" 
+                  data-vendor-id="{{ vendor.id }}" 
+                  data-vendor-name="{{ vendor.name }}"
+                  data-system-kw="5.0"
+                  data-est-cost="{{ vendor.base_cost_per_kw|floatformat:0 }}"
+                  style="flex: 1;">
+            Request Quote
+          </button>
+        </div>
+      </div>
+    {% empty %}
+      <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+        <h3>No installers match your search criteria</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Try clearing your search query or tier filter.</p>
+        <a href="{% url 'vendor_list' %}" class="btn btn-outline">Reset All Filters</a>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

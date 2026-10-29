@@ -1,0 +1,59 @@
+<!-- templates/elements/quote_modal.html -->
+<div class="modal-backdrop" id="quoteModal">
+  <div class="modal-container">
+    <div class="modal-header">
+      <div>
+        <h3 style="font-size:1.15rem; margin-bottom:0.15rem;">Request Official Turnkey Quote</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted);">
+          Selected Vendor: <strong id="modalVendorName" style="color:var(--color-primary);">Solar Installer</strong>
+        </p>
+      </div>
+      <button type="button" class="modal-close-btn" id="quoteModalClose">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <form action="{% url 'request_quote' %}" method="POST" id="quoteModalForm">
+        {% csrf_token %}
+        <!-- Hidden Inputs populated dynamically by JavaScript -->
+        <input type="hidden" name="vendor" id="id_vendor" value="">
+        <input type="hidden" name="calculation" id="id_calculation" value="{{ calculation.id|default:'' }}">
+        <input type="hidden" name="system_size_kw" id="id_system_size_kw" value="{{ calculation.recommended_capacity_kw|default:'5.0' }}">
+        <input type="hidden" name="estimated_total_cost" id="id_estimated_total_cost" value="0.0">
+
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="customer_name" class="form-control" required placeholder="e.g. Piyush Sharma" value="{% if user.is_authenticated %}{{ user.first_name }} {{ user.last_name }}{% endif %}">
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" name="customer_email" class="form-control" required placeholder="name@domain.com" value="{% if user.is_authenticated %}{{ user.email }}{% endif %}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input type="tel" name="customer_phone" class="form-control" required placeholder="+1 (555) 000-0000" value="{% if user.is_authenticated and user.profile.phone %}{{ user.profile.phone }}{% endif %}">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label class="form-label">Property / Rooftop Address *</label>
+          <textarea name="installation_address" rows="2" class="form-control" required placeholder="House/Building No., Street, City, ZIP Code">{% if user.is_authenticated and user.profile.address %}{{ user.profile.address }}{% endif %}</textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.5rem;">
+          <label class="form-label">Installation Notes / Preference (Optional)</label>
+          <textarea name="notes" rows="2" class="form-control" placeholder="Specify roof type (flat/tilted), shading issues, or preferred survey timeslot..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('quoteModal').classList.remove('open')">Cancel</button>
+          <button type="submit" class="btn btn-solar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Confirm & Book Free Survey</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

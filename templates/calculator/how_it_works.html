@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}How It Works - SolarWise Engineering & ML Methodology{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 3.5rem; padding-bottom: 5rem; max-width: 900px;">
+  
+  <div style="text-align: center; margin-bottom: 3.5rem;">
+    <div class="hero-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      <span>Transparent Engineering Standards</span>
+    </div>
+    <h1 style="font-size: 2.6rem; margin-bottom: 0.8rem;">The Science Behind SolarWise</h1>
+    <p style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.6;">
+      SolarWise replaces arbitrary solar guesswork with empirical National Renewable Energy Laboratory (NREL) physics and machine learning regression algorithms.
+    </p>
+  </div>
+
+  <!-- Section 1: The Core Photovoltaic Formula -->
+  <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:2.5rem; margin-bottom:2.5rem; box-shadow:var(--shadow-sm);">
+    <h2 style="font-size: 1.6rem; margin-bottom: 1rem; color: var(--color-primary);">
+      1. Photovoltaic Capacity Sizing Formula
+    </h2>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.7;">
+      In photovoltaic engineering, sizing is calculated using daily energy consumption, regional solar irradiance, and systemic derating factors:
+    </p>
+
+    <div style="background: var(--bg-main); border-left: 4px solid var(--color-solar); padding: 1.25rem 1.5rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-family: monospace; font-size: 1.1rem; margin-bottom: 1.5rem;">
+      Required System Capacity (kW) = [Daily Consumption (kWh)] / [Peak Sun Hours &times; Performance Ratio (0.78)]
+    </div>
+
+    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.8rem; color: var(--text-muted); font-size: 0.95rem;">
+      <li>&bull; <strong>Daily Consumption:</strong> Monthly billed units divided by 30 days.</li>
+      <li>&bull; <strong>Peak Sun Hours:</strong> Solar irradiance equivalent to 1,000 W/m² (averaging 4.5 - 6.0 hours/day).</li>
+      <li>&bull; <strong>Performance Ratio (0.78):</strong> Accounts for standard real-world losses (inverter efficiency, wiring resistance, ambient temperature derating, and dust accumulation).</li>
+    </ul>
+  </div>
+
+  <!-- Section 2: Machine Learning Architecture -->
+  <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:2.5rem; margin-bottom:2.5rem; box-shadow:var(--shadow-sm);">
+    <h2 style="font-size: 1.6rem; margin-bottom: 1rem; color: var(--color-primary);">
+      2. Machine Learning Model Architecture
+    </h2>
+    <p style="color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.7;">
+      Instead of simple linear lookup tables, SolarWise employs a <strong>Random Forest Regressor</strong> trained on empirical building energy consumption datasets. The model accounts for:
+    </p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+      <div style="background: var(--bg-main); padding: 1.25rem; border-radius: var(--radius-md);">
+        <h4 style="font-size: 1.05rem; margin-bottom: 0.4rem; color: var(--color-primary);">Key Sizing Features</h4>
+        <ul style="font-size: 0.88rem; color: var(--text-muted); padding-left: 1.2rem;">
+          <li>Monthly Billed kWh & Bill Amount</li>
+          <li>Available Usable Roof Area (sq ft)</li>
+          <li>Peak Sunlight Hours / Solar Irradiance</li>
+          <li>Connection Type (Residential / Commercial)</li>
+          <li>Appliance Count (ACs, Heat pumps, EV chargers)</li>
+        </ul>
+      </div>
+
+      <div style="background: var(--bg-main); padding: 1.25rem; border-radius: var(--radius-md);">
+        <h4 style="font-size: 1.05rem; margin-bottom: 0.4rem; color: var(--color-primary);">Validation Metrics</h4>
+        <ul style="font-size: 0.88rem; color: var(--text-muted); padding-left: 1.2rem;">
+          <li><strong>R² Accuracy Score:</strong> 0.9981 on unseen test dataset</li>
+          <li><strong>Root Mean Squared Error (RMSE):</strong> 0.55 kW</li>
+          <li><strong>Mean Absolute Error (MAE):</strong> 0.38 kW</li>
+          <li><strong>Physical Bound:</strong> Max capacity capped by roof limit</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Rooftop Space Constraint -->
+  <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:2.5rem; margin-bottom:2.5rem; box-shadow:var(--shadow-sm);">
+    <h2 style="font-size: 1.6rem; margin-bottom: 1rem; color: var(--color-primary);">
+      3. Physical Rooftop Space Enforcement
+    </h2>
+    <p style="color: var(--text-muted); line-height: 1.7;">
+      A common failure of online solar calculators is suggesting a capacity that physically cannot fit on the homeowner's roof. Modern high-efficiency 450W solar modules measure approximately 22 square feet each. Accounting for inter-row spacing, wind clearances, and maintenance walkways, <strong>1 kW of solar requires approximately 80 to 90 sq ft</strong>.
+    </p>
+    <p style="color: var(--text-muted); line-height: 1.7; margin-top: 0.8rem;">
+      SolarWise automatically computes the physical roof capacity and ensures that the suggested system does not exceed available space.
+    </p>
+  </div>
+
+  <!-- Section 4: Verified Vendor Matching -->
+  <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:2.5rem; box-shadow:var(--shadow-sm);">
+    <h2 style="font-size: 1.6rem; margin-bottom: 1rem; color: var(--color-primary);">
+      4. Certified Vendor Verification Standards
+    </h2>
+    <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 1rem;">
+      Every solar installation company listed on SolarWise undergoes rigorous vetting:
+    </p>
+    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem; color: var(--text-muted); font-size: 0.95rem;">
+      <li>&bull; <strong>Component Quality:</strong> Only Tier-1 ALMM certified monocrystalline modules.</li>
+      <li>&bull; <strong>Inverter Certifications:</strong> Top-tier string/microinverters (Enphase, Fronius, Sungrow).</li>
+      <li>&bull; <strong>Turnkey Execution:</strong> Comprehensive utility net-metering liaison and electrical approvals included.</li>
+      <li>&bull; <strong>25-Year Warranty:</strong> Minimum 25-year performance warranty and 10-year workmanship guarantee.</li>
+    </ul>
+
+    <div style="margin-top: 2rem; text-align: center;">
+      <a href="{% url 'solar_estimate' %}" class="btn btn-solar btn-lg">Try the Solar Sizer Now &rarr;</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

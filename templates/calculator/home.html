@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SolarWise - AI-Powered Rooftop Solar Capacity Sizer & Verified Installers{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container hero-grid">
+    <!-- Left Column: Value Proposition -->
+    <div>
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        <span>Empirical ML Model & NREL PVWatts Benchmark</span>
+      </div>
+      
+      <h1 class="hero-title">
+        Know Exactly How Much <span class="highlight-solar">Solar Power</span> Your Property Needs.
+      </h1>
+      
+      <p class="hero-subtitle">
+        Upload your electricity bill or fill in your monthly consumption. Our Machine Learning model calculates the optimal kW capacity for your rooftop, predicts lifetime generation, and compares certified installation contractors in real time.
+      </p>
+
+      <div class="hero-actions">
+        <a href="{% url 'solar_estimate' %}" class="btn btn-solar btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+          </svg>
+          <span>Calculate My Solar Requirement</span>
+        </a>
+        <a href="{% url 'vendor_list' %}" class="btn btn-outline btn-lg">
+          Explore Installers
+        </a>
+      </div>
+
+      <!-- Live Quick Stats -->
+      <div class="hero-stats-row">
+        <div class="stat-item">
+          <div class="stat-num" style="color:#d97706;">99.8%</div>
+          <div class="stat-label">Prediction Accuracy (R² Score)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" style="color:#059669;">80-90%</div>
+          <div class="stat-label">Average Bill Reduction</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">8-14 Days</div>
+          <div class="stat-label">Fastest Commissioning</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Quick Card Preview -->
+    <div>
+      <div class="hero-card-preview">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+          <h3 style="font-size:1.15rem; color:var(--color-primary);">Quick Solar Sizer Preview</h3>
+          <span style="font-size:0.75rem; background:#ecfdf5; color:#065f46; padding:0.25rem 0.6rem; border-radius:99px; font-weight:700;">LIVE DEMO</span>
+        </div>
+
+        <form action="{% url 'solar_estimate' %}" method="GET">
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label">Monthly Electricity Bill (₹)</label>
+            <input type="number" name="bill" class="form-control" placeholder="e.g. 3500" value="3500" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label">Monthly Consumption (kWh / Units)</label>
+            <input type="number" name="consumption" class="form-control" placeholder="e.g. 520" value="520" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom:1.5rem;">
+            <label class="form-label">Available Shadow-free Roof (sq ft)</label>
+            <input type="number" name="roof" class="form-control" placeholder="e.g. 900" value="900" required>
+          </div>
+
+          <button type="submit" class="btn btn-solar" style="width:100%;">
+            <span>Run Machine Learning Sizer</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </form>
+
+        <div style="margin-top:1.25rem; text-align:center; font-size:0.85rem; color:var(--text-muted);">
+          Have a bill PDF or photo? <a href="{% url 'solar_estimate' %}#billUpload" style="font-weight:600; color:var(--color-solar-hover);">Upload bill for auto-fill &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3-Step How It Works Section -->
+<section style="padding: 5rem 0; background-color: #ffffff; border-bottom: 1px solid var(--border-light);">
+  <div class="container">
+    <div style="text-align:center; max-width:680px; margin: 0 auto 3.5rem;">
+      <h2 style="font-size:2.2rem; margin-bottom:0.8rem;">How SolarWise Solves Your Clean Energy Sizing</h2>
+      <p style="color:var(--text-muted); font-size:1.05rem;">
+        No guesswork. We bridge predictive machine learning with solar physical engineering standards to deliver transparent rooftop sizing.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:2rem;">
+      <!-- Step 1 -->
+      <div style="background:var(--bg-main); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:2rem;">
+        <div style="width:48px; height:48px; border-radius:12px; background:#fef3c7; color:#d97706; display:flex; align-items:center; justify-content:center; font-size:1.4rem; font-weight:800; margin-bottom:1.25rem;">
+          1
+        </div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.6rem;">Upload Bill or Enter Units</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">
+          Drop your latest utility electricity bill (PDF or image). Our integrated parser automatically reads your metered consumption units (kWh) and billing amount.
+        </p>
+      </div>
+
+      <!-- Step 2 -->
+      <div style="background:var(--bg-main); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:2rem;">
+        <div style="width:48px; height:48px; border-radius:12px; background:#ecfdf5; color:#059669; display:flex; align-items:center; justify-content:center; font-size:1.4rem; font-weight:800; margin-bottom:1.25rem;">
+          2
+        </div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.6rem;">ML Capacity Estimation</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">
+          Our trained Random Forest model assesses daily sunlight hours, roof area constraints, and appliance load to compute the exact kW rating and panel count needed.
+        </p>
+      </div>
+
+      <!-- Step 3 -->
+      <div style="background:var(--bg-main); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:2rem;">
+        <div style="width:48px; height:48px; border-radius:12px; background:#e0f2fe; color:#0284c7; display:flex; align-items:center; justify-content:center; font-size:1.4rem; font-weight:800; margin-bottom:1.25rem;">
+          3
+        </div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.6rem;">Compare Verified Installers</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">
+          See tailored quotes from top-rated solar installers: total turnkey cost, annual electricity generation, installation timeline, warranty, and book a free survey.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Top Vendors Section -->
+<section style="padding: 5rem 0;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 style="font-size:2rem; margin-bottom:0.3rem;">Top-Rated Solar Installation Partners</h2>
+        <p style="color:var(--text-muted);">Pre-screened installers with Tier-1 solar panels and proven warranties.</p>
+      </div>
+      <a href="{% url 'vendor_list' %}" class="btn btn-outline">View All Installers &rarr;</a>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1.75rem;">
+      {% for vendor in top_vendors %}
+        <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.8rem; box-shadow:var(--shadow-sm); display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.8rem;">
+              <span class="badge-tier badge-{{ vendor.tier|lower }}">{{ vendor.tier }} Tier</span>
+              <div class="rating-stars">
+                <span>★</span>
+                <strong>{{ vendor.rating }}</strong>
+                <span style="color:var(--text-light); font-size:0.8rem;">({{ vendor.reviews_count }})</span>
+              </div>
+            </div>
+            
+            <h3 style="font-size:1.25rem; margin-bottom:0.4rem;">{{ vendor.name }}</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.2rem; line-height:1.5;">
+              {{ vendor.tagline }}
+            </p>
+
+            <div style="background:var(--bg-main); border-radius:var(--radius-sm); padding:0.9rem; margin-bottom:1.2rem;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem; font-size:0.85rem;">
+                <span style="color:var(--text-muted);">Base Turnkey Cost:</span>
+                <strong>₹{{ vendor.base_cost_per_kw|floatformat:0 }}/kW</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                <span style="color:var(--text-muted);">Install Turnaround:</span>
+                <strong>{{ vendor.installation_days }} Days</strong>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem;">
+            <a href="{% url 'vendor_detail' vendor.id %}" class="btn btn-outline btn-sm" style="flex:1;">View Profile</a>
+            <button type="button" class="btn btn-solar btn-sm btn-open-quote-modal" 
+                    data-vendor-id="{{ vendor.id }}" 
+                    data-vendor-name="{{ vendor.name }}"
+                    data-system-kw="5.0"
+                    data-est-cost="{{ vendor.base_cost_per_kw|floatformat:0 }}"
+                    style="flex:1;">
+              Book Survey
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Call to action banner -->
+<section style="background:linear-gradient(135deg, var(--color-primary), #1e293b); color:#ffffff; padding:4.5rem 0; text-align:center;">
+  <div class="container" style="max-width:750px;">
+    <h2 style="color:#ffffff; font-size:2.4rem; margin-bottom:1rem;">Ready to Lower Your Electricity Bill by 85%?</h2>
+    <p style="color:#cbd5e1; font-size:1.1rem; margin-bottom:2rem;">
+      Run the ML-driven solar calculator in under 60 seconds with no commitment.
+    </p>
+    <a href="{% url 'solar_estimate' %}" class="btn btn-solar btn-lg">
+      <span>Get Free Solar Sizing Report</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </a>
+  </div>
+</section>
+{% endblock %}

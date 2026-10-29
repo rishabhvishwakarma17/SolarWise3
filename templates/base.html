@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SolarWise: AI-driven Rooftop Solar Panel Capacity Sizing and Certified Installer Comparison Platform based on electricity bills and solar engineering benchmarks.">
+  <title>{% block title %}SolarWise - Intelligent Solar Panel Capacity Sizing & Installer Network{% endblock %}</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Static CSS -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Navigation Bar (from elements folder) -->
+  {% include 'elements/navbar.html' %}
+
+  <!-- Flash Notifications (from elements folder) -->
+  {% include 'elements/messages.html' %}
+
+  <!-- Main Dynamic Page Content -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Global Quote Request Modal (from elements folder) -->
+  {% include 'elements/quote_modal.html' %}
+
+  <!-- Footer (from elements folder) -->
+  {% include 'elements/footer.html' %}
+
+  <!-- Main JavaScript File -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

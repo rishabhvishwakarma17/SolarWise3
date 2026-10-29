@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ vendor.name }} - Solar Installation Partner Profile{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+
+  <!-- Breadcrumbs -->
+  <div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'vendor_list' %}" style="color: var(--text-muted); font-size: 0.9rem;">&larr; Back to Installer Directory</a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2.5rem; align-items: start;">
+    
+    <!-- Left Column: Vendor Profile & Sample Pricing -->
+    <div>
+      <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 2.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+          <span class="badge-tier badge-{{ vendor.tier|lower }}">{{ vendor.tier }} Tier Partner</span>
+          <div class="rating-stars">
+            <span>★</span>
+            <strong style="font-size: 1.1rem;">{{ vendor.rating }}</strong>
+            <span style="color: var(--text-light); font-size: 0.85rem;">({{ vendor.reviews_count }} verified reviews)</span>
+          </div>
+        </div>
+
+        <h1 style="font-size: 2.3rem; margin-bottom: 0.4rem;">{{ vendor.name }}</h1>
+        <p style="font-size: 1rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          {{ vendor.company_name }} &bull; Service Area: {{ vendor.city }}, {{ vendor.state }}
+        </p>
+
+        <p style="color: var(--text-main); line-height: 1.7; margin-bottom: 1.75rem;">
+          {{ vendor.description }}
+        </p>
+
+        <!-- Highlights Row -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding: 1.25rem; background: var(--bg-main); border-radius: var(--radius-md);">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Turnkey Cost:</span>
+            <strong style="font-size: 1.15rem; color: #059669;">₹{{ vendor.base_cost_per_kw|floatformat:0 }}/kW</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Install Time:</span>
+            <strong style="font-size: 1.15rem;">{{ vendor.installation_days }} Days</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Warranty:</span>
+            <strong style="font-size: 1.15rem;">{{ vendor.warranty_years }} Years</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Efficiency:</span>
+            <strong style="font-size: 1.15rem;">{{ vendor.efficiency_rating }}%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sample System Sizing & Turnkey Pricing Table -->
+      <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+        <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem;">Estimated Turnkey System Packages</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+          Standard turn-key packages configured with Tier-1 bifacial panels, smart inverter, structure, and net-metering liaison.
+        </p>
+
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+            <thead>
+              <tr style="border-bottom: 2px solid var(--border-light); color: var(--text-muted);">
+                <th style="padding: 0.75rem 0.5rem;">Capacity</th>
+                <th style="padding: 0.75rem 0.5rem;">Turnkey Cost</th>
+                <th style="padding: 0.75rem 0.5rem;">Annual Output</th>
+                <th style="padding: 0.75rem 0.5rem;">Turnaround</th>
+                <th style="padding: 0.75rem 0.5rem; text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for sq in sample_quotes %}
+                <tr style="border-bottom: 1px solid var(--border-light);">
+                  <td style="padding: 1rem 0.5rem; font-weight: 700; color: var(--color-primary);">
+                    {{ forloop.counter|add:2 }} kW Package
+                  </td>
+                  <td style="padding: 1rem 0.5rem; font-weight: 600; color: #059669;">
+                    ₹{{ sq.total_cost|floatformat:0 }}
+                  </td>
+                  <td style="padding: 1rem 0.5rem;">
+                    {{ sq.annual_generation_kwh }} kWh/yr
+                  </td>
+                  <td style="padding: 1rem 0.5rem;">
+                    {{ sq.installation_time_range }}
+                  </td>
+                  <td style="padding: 1rem 0.5rem; text-align: right;">
+                    <button type="button" class="btn btn-outline btn-sm btn-open-quote-modal"
+                            data-vendor-id="{{ vendor.id }}"
+                            data-vendor-name="{{ vendor.name }}"
+                            data-system-kw="{{ forloop.counter|add:2 }}.0"
+                            data-est-cost="{{ sq.total_cost }}">
+                      Select &rarr;
+                    </button>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Direct Consultation Booking Form -->
+    <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm); position: sticky; top: 90px;">
+      <h3 style="font-size: 1.25rem; margin-bottom: 0.35rem;">Book Free Site Survey</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">
+        An engineering specialist from {{ vendor.name }} will review your rooftop and inspect structural suitability.
+      </p>
+
+      <form action="{% url 'request_quote' %}" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="vendor" value="{{ vendor.id }}">
+        <input type="hidden" name="system_size_kw" value="5.0">
+        <input type="hidden" name="estimated_total_cost" value="{{ vendor.base_cost_per_kw|floatformat:0 }}">
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="customer_name" class="form-control" required placeholder="Your Name" value="{% if user.is_authenticated %}{{ user.first_name }} {{ user.last_name }}{% endif %}">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="customer_email" class="form-control" required placeholder="name@example.com" value="{% if user.is_authenticated %}{{ user.email }}{% endif %}">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" name="customer_phone" class="form-control" required placeholder="+1 (555) 000-0000" value="{% if user.is_authenticated and user.profile.phone %}{{ user.profile.phone }}{% endif %}">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label">Property Address *</label>
+          <textarea name="installation_address" rows="2" class="form-control" required placeholder="Street address & ZIP">{% if user.is_authenticated and user.profile.address %}{{ user.profile.address }}{% endif %}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-solar btn-lg" style="width: 100%; margin-top: 0.5rem;">
+          Request Free Consultation
+        </button>
+
+        <div style="font-size: 0.78rem; color: var(--text-light); text-align: center; margin-top: 1rem;">
+          🔒 No spam. Verified contact details only dispatched to {{ vendor.name }}.
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
