@@ -1,10 +1,8 @@
 from django import forms
 from .models import SolarCalculation
 
+# User input form - manual energy aur rooftop details fill karne ke liye
 class SolarCalculationForm(forms.ModelForm):
-    """
-    Form for manual entry of building energy details and rooftop parameters.
-    """
     class Meta:
         model = SolarCalculation
         fields = [
@@ -21,22 +19,22 @@ class SolarCalculationForm(forms.ModelForm):
             'monthly_bill_amount': forms.NumberInput(attrs={
                 'class': 'form-control form-input-lg',
                 'placeholder': 'e.g. 3500',
-                'step': '10',
-                'min': '100',
+                'step': 'any',
+                'min': '10',
                 'id': 'id_monthly_bill_amount'
             }),
             'monthly_consumption_kwh': forms.NumberInput(attrs={
                 'class': 'form-control form-input-lg',
                 'placeholder': 'e.g. 520',
-                'step': '1',
-                'min': '20',
+                'step': 'any',
+                'min': '1',
                 'id': 'id_monthly_consumption_kwh'
             }),
             'roof_area_sqft': forms.NumberInput(attrs={
                 'class': 'form-control form-input-lg',
                 'placeholder': 'e.g. 950',
-                'step': '10',
-                'min': '80',
+                'step': 'any',
+                'min': '10',
                 'id': 'id_roof_area_sqft'
             }),
             'sunlight_hours': forms.NumberInput(attrs={
@@ -71,10 +69,8 @@ class SolarCalculationForm(forms.ModelForm):
         }
 
 
+# Quick upload form - PDF ya image bill drop karne ke liye
 class BillUploadForm(forms.Form):
-    """
-    Dedicated quick-upload form for parsing bill PDFs or scans.
-    """
     bill_file = forms.FileField(
         required=True,
         widget=forms.FileInput(attrs={

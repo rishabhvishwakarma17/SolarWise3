@@ -1,3 +1,4 @@
+# Views for solar calculator, home page, bill parsing and results
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
@@ -9,72 +10,32 @@ from .bill_parser import parse_electricity_bill
 from vendors.models import Vendor
 from vendors.forms import QuoteRequestForm
 
+# Home / landing page render karne ke liye view
 def home_view(request):
-    """
-    Function: home_view
-    Purpose: Renders the SolarWise homepage / landing portal.
-    Features:
-        - Highlights key benefits: AI capacity sizing, bill parsing, verified vendor quotes.
-        - Provides interactive metric counters (CO2 offset, average savings).
-        - Displays sample top-rated solar installers from SQLite database.
-    Inputs:
-        - request: HTTP request object
-    Outputs:
-        - Rendered 'calculator/home.html' template
-    """
+    # Top rated verified vendors display karenge landing page pe
     top_vendors = Vendor.objects.filter(is_verified=True).order_by('-rating')[:3]
     return render(request, 'calculator/home.html', {
         'top_vendors': top_vendors
     })
 
 
+# Scientific methodology aur formulas explain karne ke liye info page
 def how_it_works_view(request):
-    """
-    Function: how_it_works_view
-    Purpose: Explains the scientific and engineering methodology behind SolarWise.
-    Features:
-        - Details NREL PVWatts photovoltaic equations.
-        - Outlines how the Random Forest ML model predicts optimal kW based on consumption patterns.
-        - Explains rooftop area constraints and net-metering benefits.
-    Inputs:
-        - request: HTTP request object
-    Outputs:
-        - Rendered 'calculator/how_it_works.html' template
-    """
     return render(request, 'calculator/how_it_works.html')
 
 
+# Main calculator view - manual form entry aur bill upload handle karta hai
 def solar_calculator_view(request):
-    """
-    Function: solar_calculator_view
-    Purpose: Core calculator view handling both manual input and bill upload workflows.
-    Logic:
-        1. When HTTP GET:
-           - Renders the interactive calculator page with two input methods:
-             a) Quick Bill Upload tab (PDF/Image)
-             b) Manual Energy Details entry tab
-        2. When HTTP POST:
-           - Validates the submitted form data.
-           - Invokes the Machine Learning model service (`predict_solar_system`).
-           - Saves the calculated parameters into SQLite (`SolarCalculation` model).
-           - Associates calculation with the authenticated user if logged in.
-           - Redirects to the calculation result page with customized vendor matches.
-    Inputs:
-        - request: HTTP request object containing form POST data or GET parameters
-    Outputs:
-        - Rendered calculator template on GET or invalid form
-        - HTTP redirect to 'calculation_result' on successful estimation
-    """
     if request.method == 'POST':
         form = SolarCalculationForm(request.POST, request.FILES)
         if form.is_valid():
             calc_instance = form.save(commit=False)
             
-            # Associate with current user if logged in
+            # Agar user already logged in hai toh calculation uski ID se link kar do
             if request.user.is_authenticated:
                 calc_instance.user = request.user
                 
-            # Extract inputs for Machine Learning inference
+            # Form se input values nikal rahe hain ML prediction ke liye
             bill_amount = form.cleaned_data['monthly_bill_amount']
             consumption_kwh = form.cleaned_data['monthly_consumption_kwh']
             roof_area = form.cleaned_data['roof_area_sqft']
@@ -83,7 +44,7 @@ def solar_calculator_view(request):
             occupants = form.cleaned_data['occupants_count'] or 4
             heavy_apps = form.cleaned_data['heavy_appliances_count'] or 2
             
-            # Execute ML model prediction & engineering equations
+            # Model prediction aur solar calculation ka logic call kiya
             ml_results = predict_solar_system(
                 monthly_bill_amount=bill_amount,
                 monthly_consumption_kwh=consumption_kwh,
@@ -94,7 +55,7 @@ def solar_calculator_view(request):
                 heavy_appliances_count=heavy_apps
             )
             
-            # Populate calculated model fields
+            # Calculated values model me populate kar rahe hain
             calc_instance.recommended_capacity_kw = ml_results['recommended_capacity_kw']
             calc_instance.annual_generation_kwh = ml_results['annual_generation_kwh']
             calc_instance.estimated_panels_count = ml_results['estimated_panels_count']
@@ -103,21 +64,25 @@ def solar_calculator_view(request):
             calc_instance.co2_offset_tons_per_year = ml_results['co2_offset_tons_per_year']
             calc_instance.trees_planted_equivalent = ml_results['trees_planted_equivalent']
             
-            # Save record into SQLite database
+            # Database me save karke result page pe bhej do
             calc_instance.save()
             
-            messages.success(request, f"Solar sizing calculation completed! Recommended capacity: {calc_instance.recommended_capacity_kw} kW")
+            if calc_instance.is_feasible:
+                messages.success(request, f"Calculation complete! Recommended capacity: {calc_instance.recommended_capacity_kw} kW")
+            else:
+                messages.warning(request, "Feasibility Alert: Your property does not meet the minimum requirements for solar installation. Please review the detailed constraints below.")
             return redirect('calculation_result', calculation_id=calc_instance.id)
         else:
-            messages.error(request, "Please correct the errors in the form below.")
+            messages.error(request, "Form me kuch error hai, please check details.")
     else:
-        # Check if pre-filled data passed via query string (e.g. from quick estimate widget)
+        # Default initial data form ke liye
         initial_data = {
             'sunlight_hours': 5.2,
             'occupants_count': 4,
             'heavy_appliances_count': 2,
             'connection_type': 'Residential'
         }
+        # Agar URL params me values aayi hain toh prefill karenge
         if 'bill' in request.GET:
             try:
                 initial_data['monthly_bill_amount'] = float(request.GET['bill'])
@@ -143,60 +108,27 @@ def solar_calculator_view(request):
     })
 
 
+# AJAX endpoint - bill upload hone par background me parse karke JSON bhejta hai
 @require_POST
 def parse_bill_ajax_view(request):
-    """
-    Function: parse_bill_ajax_view
-    Purpose: Asynchronous AJAX endpoint to parse uploaded electricity bill files.
-    Features:
-        - Extracts Units (kWh), Bill amount, and Connection Type from PDF/image.
-        - Returns structured JSON to the front-end so input fields are instantly auto-filled.
-        - Provides immediate feedback without reloading the page.
-    Inputs:
-        - request.FILES['bill_file']: Uploaded PDF or image document
-    Outputs:
-        - JsonResponse containing extracted data or error description
-    """
     if 'bill_file' not in request.FILES:
         return JsonResponse({'success': False, 'message': 'No file uploaded.'}, status=400)
         
     uploaded_file = request.FILES['bill_file']
+    # Parser call kiya jo units aur amount nikalta hai
     parsed_result = parse_electricity_bill(uploaded_file)
     
     return JsonResponse(parsed_result)
 
 
+# Calculation result page jahan ML outputs aur vendor comparison dikhte hain
 def calculation_result_view(request, calculation_id):
-    """
-    Function: calculation_result_view
-    Purpose: Displays the comprehensive solar recommendation report and customized vendor comparison.
-    Features:
-        1. Sizing Report:
-           - Recommended kW (ML model prediction).
-           - Generation statistics (annual & lifetime kWh).
-           - Financial breakdown (annual savings, payback period).
-           - Environmental impact (CO2 offset, trees planted).
-        2. Customized Vendor Matching:
-           - Iterates over all active solar vendors in SQLite.
-           - Calculates custom quote for each vendor based on the recommended kW:
-             * Total Turnkey Cost
-             * Total Electricity Generated
-             * Total Time Taken to Install
-             * Vendor Rating and Certifications
-        3. Lead Submission Modal:
-           - Prepares `QuoteRequestForm` allowing the user to request a quote from any vendor.
-    Inputs:
-        - request: HTTP request object
-        - calculation_id: Primary key of the SolarCalculation in SQLite
-    Outputs:
-        - Rendered 'calculator/result.html' template
-    """
     calculation = get_object_or_404(SolarCalculation, id=calculation_id)
     
-    # Query all verified installation vendors
+    # Active verified vendors fetch kiye
     all_vendors = Vendor.objects.filter(is_verified=True)
     
-    # Generate tailored quotes for each vendor matching this specific calculation
+    # Har vendor ka customized pricing aur generation calculate kar rahe hain
     vendor_quotes = []
     for vendor in all_vendors:
         quote = vendor.calculate_custom_quote(
@@ -207,16 +139,16 @@ def calculation_result_view(request, calculation_id):
         quote['vendor_obj'] = vendor
         vendor_quotes.append(quote)
         
-    # Support sorting via query parameter: 'cost_asc', 'rating_desc', 'time_asc'
+    # Vendor cards sort karne ka logic (rating, cost, ya speed ke basis pe)
     sort_by = request.GET.get('sort', 'rating_desc')
     if sort_by == 'cost_asc':
         vendor_quotes.sort(key=lambda x: x['total_cost'])
     elif sort_by == 'time_asc':
         vendor_quotes.sort(key=lambda x: x['installation_time_days'])
-    else: # Default highest rating first
+    else: # Default: highest rating first
         vendor_quotes.sort(key=lambda x: x['rating'], reverse=True)
         
-    # Pre-fill QuoteRequestForm if user is authenticated
+    # Agar user logged in hai toh quote request modal me name/email pehle se bhar denge
     initial_quote_data = {
         'calculation': calculation.id,
         'system_size_kw': calculation.recommended_capacity_kw,

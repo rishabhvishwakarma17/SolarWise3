@@ -1,7 +1,7 @@
+# Initial vendor data aur demo user create karne ki seed script
 import os
 import sys
 
-# Ensure project root is in sys.path
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
@@ -14,7 +14,7 @@ from vendors.models import Vendor
 from django.contrib.auth.models import User
 
 def seed_database():
-    print("Seeding initial solar vendors for Indian market...")
+    print("Database me vendors populate kar rahe hain...")
     
     vendors_data = [
         {
@@ -50,97 +50,97 @@ def seed_database():
             "base_cost_per_kw": 60000.0,
             "installation_days": 10,
             "city": "Delhi NCR & North India",
-            "state": "Delhi NCR",
-            "phone": "+91 (011) 786-2739",
-            "email": "quotes@sunpowerapex.in",
-            "website": "https://sunpowerapex.example.com",
+            "state": "New Delhi",
+            "phone": "+91 (011) 682-1940",
+            "email": "info@sunpowerapex.in",
+            "website": "https://sunpower-apex.example.com",
             "is_verified": True,
-            "badges": "Tier-1 ALMM, Fronius Inverters, Net-Metering Included, 25-Yr Performance",
-            "description": "With over 5,000 successful residential and commercial solar installations, SunPower Apex provides end-to-end engineering, procurement, liaisoning with state DISCOMs, and 24/7 telemetry monitoring.",
+            "badges": "Tier-1 ALMM, Fronius German Inverters, Net-Metering Liaison, 25-Yr Yield Guarantee",
+            "description": "SunPower Apex delivers top-tier residential and commercial solar rooftops. Equipped with premium Fronius and SolarEdge smart string inverters and certified ALMM Tier-1 panels for maximum tropical yield.",
             "logo_icon": "zap"
         },
         {
             "name": "EcoVolt Clean Energy",
-            "company_name": "EcoVolt Renewable Power Systems Pvt Ltd",
-            "tagline": "Best Value Clean Energy with PM Surya Ghar Subsidy Support",
+            "company_name": "EcoVolt Renewable Systems India Private Limited",
+            "tagline": "Affordable High-Yield Rooftop Systems with 0% EMI Financing",
             "tier": "Gold",
             "rating": 4.88,
-            "reviews_count": 275,
+            "reviews_count": 286,
             "warranty_years": 25,
-            "efficiency_rating": 21.4,
+            "efficiency_rating": 21.6,
             "base_cost_per_kw": 54000.0,
             "installation_days": 12,
-            "city": "Ahmedabad & Western India",
-            "state": "Gujarat",
-            "phone": "1800-326-8658",
-            "email": "hello@ecovoltclean.in",
-            "website": "https://ecovolt.example.com",
-            "is_verified": True,
-            "badges": "Best Value Pick, PM Surya Ghar Approved, Tier-1 Panels, Free 5-Yr Maintenance",
-            "description": "EcoVolt combines top-tier components with affordable pricing and zero-down financing options. Enjoy seamless grid integration and comprehensive maintenance packages for uninterrupted green savings.",
-            "logo_icon": "battery-charging"
-        },
-        {
-            "name": "GreenRay Solar Dynamics",
-            "company_name": "GreenRay Sustainable Energy India Corp",
-            "tagline": "Engineered for Extreme Weather & High Heat Tolerance",
-            "tier": "Gold",
-            "rating": 4.85,
-            "reviews_count": 192,
-            "warranty_years": 25,
-            "efficiency_rating": 21.0,
-            "base_cost_per_kw": 57000.0,
-            "installation_days": 14,
-            "city": "Mumbai & Pune Region",
+            "city": "Mumbai & Western India",
             "state": "Maharashtra",
-            "phone": "+91 (022) 473-3672",
-            "email": "support@greenraysolar.in",
-            "website": "https://greenraysolar.example.com",
+            "phone": "+91 (022) 591-8834",
+            "email": "support@ecovoltindia.in",
+            "website": "https://ecovolt-energy.example.com",
             "is_verified": True,
-            "badges": "High Heat Resilient, Cyclone Resistant Mounting, Smart App Monitoring",
-            "description": "Engineered with anti-reflective glass and corrosion-proof anodized aluminum structures. Ideal for both coastal and desert conditions. Includes remote performance tracking via mobile app.",
+            "badges": "0% EMI Financing, MNRE Subsidy Registered, 5-Yr Free Maintenance, Monocrystalline",
+            "description": "EcoVolt simplifies rooftop solar adoption with comprehensive zero-down financing partnerships (SBI, HDFC, Tata Capital). Expert civil mounting structures engineered for heavy coastal winds and cyclone durability.",
             "logo_icon": "shield-check"
         },
         {
+            "name": "GreenRay Solar Dynamics",
+            "company_name": "GreenRay Solar Power EPC Services LLP",
+            "tagline": "Commercial & Industrial Rooftop Specialists with Microgrid Support",
+            "tier": "Gold",
+            "rating": 4.85,
+            "reviews_count": 215,
+            "warranty_years": 25,
+            "efficiency_rating": 21.4,
+            "base_cost_per_kw": 57000.0,
+            "installation_days": 14,
+            "city": "Hyderabad & Telangana",
+            "state": "Telangana",
+            "phone": "+91 (040) 773-9021",
+            "email": "quotes@greenraysolar.in",
+            "website": "https://greenray-solar.example.com",
+            "is_verified": True,
+            "badges": "Industrial Microgrids, Smart Remote Monitoring, Battery Ready, Tier-1 Panels",
+            "description": "GreenRay EPC brings industrial-grade electrical engineering to rooftop solar. Full battery-hybrid capabilities, IP66-rated switchgear, and cloud IoT monitoring on mobile applications for real-time solar tracking.",
+            "logo_icon": "leaf"
+        },
+        {
             "name": "VoltNest Energy Systems",
-            "company_name": "VoltNest Smart Power Solutions",
-            "tagline": "Smart Hybrid Systems: Solar + Home Battery Backup Ready",
+            "company_name": "VoltNest CleanTech Infrastructure India Ltd",
+            "tagline": "Hybrid Solar + BESS Smart Battery Backup Configurations",
             "tier": "Gold",
             "rating": 4.83,
-            "reviews_count": 156,
+            "reviews_count": 194,
             "warranty_years": 25,
-            "efficiency_rating": 21.2,
+            "efficiency_rating": 21.0,
             "base_cost_per_kw": 58000.0,
-            "installation_days": 13,
-            "city": "Chennai & Hyderabad Hubs",
-            "state": "Tamil Nadu",
-            "phone": "1800-865-8637",
-            "email": "contact@voltnestenergy.in",
+            "installation_days": 12,
+            "city": "Pune & Western Maharashtra",
+            "state": "Maharashtra",
+            "phone": "+91 (020) 843-1120",
+            "email": "contact@voltnest.in",
             "website": "https://voltnest.example.com",
             "is_verified": True,
-            "badges": "Battery-Ready, Hybrid Inverters, Smart Home Automation, Fast Permits",
-            "description": "VoltNest specializes in modern hybrid solar installations compatible with home battery backup systems, giving you energy independence even during utility power outages.",
-            "logo_icon": "cpu"
+            "badges": "Hybrid Inverters, Lithium Battery Integration, Zero Power-Cut Setup, 10-Yr Workmanship",
+            "description": "VoltNest bridges the gap between solar PV and continuous power backup. We design systems that run heavy household loads (air conditioners, induction stoves, water pumps) seamlessly during grid power cuts.",
+            "logo_icon": "battery-charging"
         },
         {
             "name": "SolarWave Technologies",
-            "company_name": "SolarWave Economy Power Systems Pvt Ltd",
-            "tagline": "Maximum Savings on a Budget with Certified Quality",
+            "company_name": "SolarWave EPC Private Limited",
+            "tagline": "Budget-Optimized Rooftops with Government Subsidy Direct Claim",
             "tier": "Silver",
             "rating": 4.76,
-            "reviews_count": 118,
+            "reviews_count": 162,
             "warranty_years": 20,
-            "efficiency_rating": 20.4,
+            "efficiency_rating": 20.5,
             "base_cost_per_kw": 49000.0,
             "installation_days": 16,
-            "city": "Pan-India Tier-2/3 Cities",
-            "state": "National",
-            "phone": "1800-765-2792",
-            "email": "info@solarwavetech.in",
-            "website": "https://solarwavetech.example.com",
+            "city": "Chennai & Tamil Nadu",
+            "state": "Tamil Nadu",
+            "phone": "+91 (044) 339-6500",
+            "email": "hello@solarwave.in",
+            "website": "https://solarwave-tech.example.com",
             "is_verified": True,
-            "badges": "Budget Friendly, Certified Components, Fast Paperwork, Free Site Visit",
-            "description": "SolarWave offers honest, straightforward solar rooftop systems tailored to residential budget constraints. Certified components ensure safe, reliable green power generation for decades.",
+            "badges": "Lowest Cost / kW, PM Surya Ghar Portal Registered, Poly & Mono Options",
+            "description": "SolarWave offers the most competitive rooftop prices in the market while adhering strictly to MNRE approved Bill-of-Materials. Full portal assistance for direct DBT government subsidy claims.",
             "logo_icon": "award"
         }
     ]
@@ -153,7 +153,7 @@ def seed_database():
         action = "Created" if created else "Updated"
         print(f"  [{action}] {vendor.name} - Rating: {vendor.rating} | Rs. {vendor.base_cost_per_kw:,.0f}/kW")
 
-    # Create demo user for testing if doesn't exist
+    # Demo testing account
     if not User.objects.filter(username="demouser").exists():
         demo_user = User.objects.create_user(
             username="demouser",
@@ -167,7 +167,7 @@ def seed_database():
     else:
         print("  [Exists] Demo user: demouser")
 
-    print(f"Seeding completed! Total vendors in DB: {Vendor.objects.count()}")
+    print(f"Vendor seeding complete! Total count: {Vendor.objects.count()}")
 
 if __name__ == '__main__':
     seed_database()

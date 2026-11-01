@@ -2,10 +2,8 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import AuthenticationForm
 
+# Registration form - validation aur password check ke saath
 class UserRegistrationForm(forms.ModelForm):
-    """
-    User signup form storing credentials and contact details in SQLite.
-    """
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
@@ -26,7 +24,7 @@ class UserRegistrationForm(forms.ModelForm):
         required=False,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': '+1 (555) 000-0000 (Optional)'
+            'placeholder': '+91 98765 43210 (Optional)'
         })
     )
     city = forms.CharField(
@@ -49,12 +47,14 @@ class UserRegistrationForm(forms.ModelForm):
         }
 
     def clean_email(self):
+        # Email duplicate check
         email = self.cleaned_data.get('email')
         if email and User.objects.filter(email=email).exists():
             raise forms.ValidationError("An account with this email address already exists.")
         return email
 
     def clean(self):
+        # Check both passwords match
         cleaned_data = super().clean()
         password = cleaned_data.get("password")
         confirm_password = cleaned_data.get("confirm_password")
@@ -64,10 +64,8 @@ class UserRegistrationForm(forms.ModelForm):
         return cleaned_data
 
 
+# Login form styling
 class UserLoginForm(AuthenticationForm):
-    """
-    Custom-styled login form using Django's built-in AuthenticationForm.
-    """
     username = forms.CharField(
         widget=forms.TextInput(attrs={
             'class': 'form-control',

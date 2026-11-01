@@ -6,6 +6,7 @@ from calculator.ml_service import predict_solar_system
 from vendors.models import Vendor, QuoteRequest
 import os
 
+# Unit tests: ML inference, views, aur bill OCR parser check karne ke liye
 class SolarCalculatorTests(TestCase):
     def setUp(self):
         self.client = Client()
@@ -27,7 +28,7 @@ class SolarCalculatorTests(TestCase):
         )
 
     def test_ml_prediction_service(self):
-        """Test ML model inference and solar sizing calculations"""
+        # Testing ML model prediction output
         result = predict_solar_system(
             monthly_bill_amount=3500.0,
             monthly_consumption_kwh=500.0,
@@ -42,20 +43,33 @@ class SolarCalculatorTests(TestCase):
         self.assertGreater(result['annual_generation_kwh'], 0)
         self.assertGreater(result['estimated_panels_count'], 0)
         self.assertGreater(result['estimated_monthly_savings'], 0)
+        self.assertTrue(result['is_feasible'])
+
+    def test_unfeasible_rooftop_and_bill(self):
+        # Test tiny roof space (10 sq ft) and low bill (120 Rs)
+        result = predict_solar_system(
+            monthly_bill_amount=120.0,
+            monthly_consumption_kwh=25.0,
+            roof_area_sqft=10.0,
+            sunlight_hours=5.2,
+            connection_type="Residential",
+            occupants_count=1,
+            heavy_appliances_count=0
+        )
+        self.assertFalse(result['is_feasible'])
+        self.assertEqual(result['recommended_capacity_kw'], 0.0)
 
     def test_home_view(self):
-        """Test homepage renders status 200"""
+        # Homepage load hone ka test
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "SolarWise")
 
     def test_calculator_get_and_post(self):
-        """Test submitting solar calculator form and creating database record"""
-        # GET form
+        # Form submit karne aur result page verify karne ka test
         response = self.client.get(reverse('solar_estimate'))
         self.assertEqual(response.status_code, 200)
 
-        # POST form
         post_data = {
             'monthly_bill_amount': 3200.0,
             'monthly_consumption_kwh': 480.0,
@@ -66,16 +80,13 @@ class SolarCalculatorTests(TestCase):
             'heavy_appliances_count': 2
         }
         response = self.client.post(reverse('solar_estimate'), post_data)
-        # Should redirect to result page
         self.assertEqual(response.status_code, 302)
         
-        # Verify calculation in database
         calc = SolarCalculation.objects.first()
         self.assertIsNotNone(calc)
         self.assertEqual(calc.monthly_consumption_kwh, 480.0)
         self.assertGreater(calc.recommended_capacity_kw, 0)
 
-        # Verify result page
         result_url = reverse('calculation_result', kwargs={'calculation_id': calc.id})
         res_page = self.client.get(result_url)
         self.assertEqual(res_page.status_code, 200)
@@ -83,7 +94,7 @@ class SolarCalculatorTests(TestCase):
         self.assertContains(res_page, "Test Solar Corp")
 
     def test_quote_request_creation(self):
-        """Test submitting quote request form"""
+        # Vendor quote request creation test
         calc = SolarCalculation.objects.create(
             monthly_bill_amount=3500.0,
             monthly_consumption_kwh=500.0,
@@ -117,7 +128,7 @@ class SolarCalculatorTests(TestCase):
         self.assertEqual(quote.system_size_kw, 4.5)
 
     def test_pdf_bill_parsing(self):
-        """Test PDF electricity bill extraction"""
+        # Sample PDF bill parsing test
         from calculator.bill_parser import parse_electricity_bill
         pdf_path = os.path.join('media', 'bills', 'sample_electricity_bill.pdf')
         if os.path.exists(pdf_path):
@@ -129,7 +140,7 @@ class SolarCalculatorTests(TestCase):
             self.assertFalse(res['is_auto_estimated'])
 
     def test_image_bill_parsing(self):
-        """Test user uploaded invoice image OCR parsing"""
+        # Image bill OCR test
         from calculator.bill_parser import parse_electricity_bill
         img_path = os.path.join('media', 'bills', 'user_sample_bill.jpg')
         if os.path.exists(img_path):
@@ -141,7 +152,7 @@ class SolarCalculatorTests(TestCase):
             self.assertFalse(res['is_auto_estimated'])
 
     def test_non_bill_rejection(self):
-        """Test non-electricity bill image is properly rejected"""
+        # Non-bill image rejection test
         from calculator.bill_parser import parse_electricity_bill
         img_path = os.path.join('media', 'bills', 'non_bill_sample.jpg')
         if os.path.exists(img_path):

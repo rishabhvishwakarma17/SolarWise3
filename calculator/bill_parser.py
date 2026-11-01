@@ -1,3 +1,4 @@
+# Electricity bill parser: PDF text extraction aur OCR using PyMuPDF and winocr
 import re
 import os
 import io
@@ -5,7 +6,7 @@ import asyncio
 import pymupdf
 from PIL import Image
 
-# Check for Windows native OCR availability
+# Windows native OCR available hai ya nahi check kar rahe hain
 try:
     import winocr
     HAS_WINOCR = True
@@ -14,20 +15,17 @@ except ImportError:
 
 
 async def _ocr_image_async(img):
-    """Internal coroutine for winocr."""
+    # winocr ka internal async call
     return await winocr.recognize_pil(img)
 
 
 def run_image_ocr(file_bytes: bytes) -> str:
-    """
-    Executes native OCR on image bytes (PNG, JPG, JPEG, WEBP) using Windows.Media.Ocr.
-    Requires no external binaries and extracts text from photos, scans, and invoices.
-    """
+    # Image bytes se text extract karne ke liye OCR function
     if not HAS_WINOCR:
         return ""
     try:
         img = Image.open(io.BytesIO(file_bytes))
-        # Convert to RGB/RGBA if palette or grayscale
+        # Format fix: palette ya grayscale ko RGB me convert karna padega
         if img.mode not in ('RGB', 'RGBA'):
             img = img.convert('RGB')
         res = asyncio.run(_ocr_image_async(img))
@@ -37,34 +35,23 @@ def run_image_ocr(file_bytes: bytes) -> str:
 
 
 def parse_electricity_bill(uploaded_file) -> dict:
-    """
-    Parses an uploaded electricity bill (PDF or Image file) to automatically extract:
-    - Monthly Units Consumed (kWh)
-    - Total Bill Amount (₹)
-    - Connection Type (Residential or Commercial)
-    - Extracted snippet for verification
-    
-    Supports:
-    1. Digital PDF utility statements (BESCOM, BSES, Tata Power, MSEDCL, TNEB, etc.)
-    2. Image files (JPG, PNG, JPEG, WEBP) via Windows native OCR
-    3. Scanned PDF documents via page rasterization + OCR
-    """
+    # Uploaded bill (PDF ya image) se units aur amount extract karne ka main function
     filename = uploaded_file.name.lower()
     extracted_text = ""
     is_pdf = filename.endswith('.pdf')
     is_image = any(filename.endswith(ext) for ext in ['.png', '.jpg', '.jpeg', '.webp'])
     
     try:
-        # Read file bytes into memory
+        # File bytes read kiye
         file_bytes = uploaded_file.read()
-        uploaded_file.seek(0)  # Reset stream pointer
+        uploaded_file.seek(0)
         
         if is_pdf:
-            # Extract text from PDF using PyMuPDF
+            # PyMuPDF use karke text nikal rahe hain
             doc = pymupdf.open(stream=file_bytes, filetype="pdf")
             for page in doc:
                 page_text = page.get_text()
-                # If page has very little text (scanned PDF image), render and OCR
+                # Agar text kam hai (scanned image inside PDF), toh OCR chalao
                 if len(page_text.strip()) < 30 and HAS_WINOCR:
                     try:
                         pix = page.get_pixmap(dpi=150)
@@ -73,10 +60,10 @@ def parse_electricity_bill(uploaded_file) -> dict:
                         pass
                 extracted_text += page_text + "\n"
         elif is_image:
-            # Run Windows native OCR on uploaded image file
+            # Direct image file pe OCR run kiya
             extracted_text = run_image_ocr(file_bytes)
             if not extracted_text:
-                # Secondary attempt via PyMuPDF document wrapper
+                # Agar OCR fail ho jaye toh pymupdf se fallback attempt
                 try:
                     doc = pymupdf.open(stream=file_bytes)
                     for page in doc:
@@ -89,19 +76,15 @@ def parse_electricity_bill(uploaded_file) -> dict:
     except Exception:
         extracted_text = ""
     
-    # Defaults
+    # Default variables
     detected_consumption = None
     detected_bill = None
     detected_connection = "Residential"
     
-    # 1. Regex search for Consumption (kWh / Units)
-    # Covers tabular billing layouts and standard DISCOM headers
+    # 1. Consumption Units (kWh) dhundne ke regex patterns
     kwh_patterns = [
-        # Tabular reading layout: 'Consumed (kWh) 4520.0 4870.0 1.0 350.0 Status Normal'
         r'(?:consumed\s*\(kwh\)[\s\w\.]*?)([0-9,]+(?:\.[0-9]+)?)\s*(?:status|normal)',
-        # In slab breakdown: 'Total Energy Charges 350.0 1,650.00'
         r'Total\s*Energy\s*Charges[\s\w]*?([0-9,]+(?:\.[0-9]+)?)\s*[0-9,]+(?:\.[0-9]+)?',
-        # Standard DISCOM labels
         r'(?:units\s*consumed|total\s*units|billed\s*units|consumption(?:\s*(?:in|\()\s*(?:kwh|units)\)?)?|energy\s*consumed(?:\s*\([^\)]*\))?|metered\s*units|current\s*consumption|total\s*consumption|units)(?:\s*\([^\)]*\))?[\s:=]*([0-9,]+(?:\.[0-9]+)?)',
         r'([0-9,]+(?:\.[0-9]+)?)\s*(?:kwh|units|unit)\b',
         r'(?:total\s*kwh)[\s:=]*([0-9,]+(?:\.[0-9]+)?)'
@@ -113,18 +96,15 @@ def parse_electricity_bill(uploaded_file) -> dict:
             raw_val = match.group(1).replace(',', '')
             try:
                 val = float(raw_val)
-                if 20 <= val <= 25000:  # Realistic range
+                if 20 <= val <= 25000:  # Realistic bounds check
                     detected_consumption = val
                     break
             except ValueError:
                 pass
                 
-    # 2. Regex search for Bill Amount in Indian Rupees (₹ / Rs / INR)
-    # Handles: 'TOTAL PAYABLE AMOUNT ... 2,146.00', 'Net Amount Payable: Rs. 4,390', etc.
+    # 2. Bill Amount (Rupees / Rs) nikalne ke regex patterns
     amount_patterns = [
-        # In tabular invoices right before late fee: '2,146.00 AFTER DUE DATE'
         r'([0-9,]+\.[0-9]{2})\s*AFTER\s*DUE\s*DATE',
-        # Standard total payable patterns
         r'(?:total\s*payable\s*amount|payable\s*by\s*due\s*date|amount\s*payable|total\s*due|amount\s*due|net\s*amount|total\s*amount|bill\s*amount|net\s*payable|current\s*charges|current\s*demand|payable\s*amount)(?:\s*\([^\)]*\))?[\s:=]*(?:rs\.?|inr|[₹\$€£])?\s*([0-9,]+(?:\.[0-9]+)?)',
         r'(?:rs\.?|inr|[₹\$€£])\s*([0-9,]+(?:\.[0-9]+)?)\s*(?:due|payable|total|only)?',
         r'(?:total\s*amount|bill\s*amount)[\s:=]*([0-9,]+(?:\.[0-9]+)?)'
@@ -136,20 +116,19 @@ def parse_electricity_bill(uploaded_file) -> dict:
             raw_val = match.group(1).replace(',', '')
             try:
                 val = float(raw_val)
-                if 10 <= val <= 50000:  # Realistic range
+                if 10 <= val <= 50000:
                     detected_bill = val
                     break
             except ValueError:
                 pass
 
-    # 3. Connection Type Detection
+    # 3. Connection type check (Commercial vs Residential)
     if re.search(r'\b(commercial|office|industrial|non-domestic|shop|business)\b', extracted_text, re.IGNORECASE):
         detected_connection = "Commercial"
     else:
         detected_connection = "Residential"
         
-    # 4. Electricity Bill Validation Check
-    # Verify if the document contains electricity / utility markers
+    # 4. Check kar rahe hain ki kya uploaded file sach me electricity bill hai
     ELECTRICITY_KEYWORDS = [
         r'\belectric(?:ity)?\b', r'\bpower\b', r'\benergy\b', r'\bkwh\b',
         r'\bunits?\b', r'\bmeter\b', r'\bdiscom\b', r'\btariff\b',
@@ -161,8 +140,7 @@ def parse_electricity_bill(uploaded_file) -> dict:
     ]
     has_utility_keyword = any(re.search(kw, extracted_text, re.IGNORECASE) for kw in ELECTRICITY_KEYWORDS)
 
-    # If NEITHER consumption nor bill was detected AND no utility keywords exist,
-    # then the uploaded document is definitively NOT an electricity bill
+    # Agar koi utility keyword nahi mila aur na units na bill mila, toh reject karo
     if not detected_consumption and not detected_bill and not has_utility_keyword:
         return {
             'success': False,
@@ -174,7 +152,7 @@ def parse_electricity_bill(uploaded_file) -> dict:
             'message': f"The uploaded file '{filename}' does not appear to be an electricity bill. Please upload a clear electricity bill (PDF or image) or enter your details manually."
         }
 
-    # If utility keywords exist but figures were blurry or unreadable:
+    # Agar image thodi blurry hai toh fallback estimation
     is_auto_estimated = False
     if not detected_consumption and not detected_bill:
         detected_consumption = 450.0

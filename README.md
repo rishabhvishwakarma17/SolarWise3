@@ -52,7 +52,7 @@ python manage.py makemigrations
 python manage.py migrate
 
 # Seed verified Indian solar installers & demo account
-python vendors/seed_vendors.py
+python manage.py seed_vendors
 ```
 
 ### 5. Run Automated Tests
@@ -68,16 +68,31 @@ Visit **`http://127.0.0.1:8000/`** in your web browser.
 
 ---
 
-## 🔑 Demo Account Credentials
-For quick evaluation without manual registration:
-- **Username**: `demouser`
-- **Password**: `SolarPassword123!`
+## 📂 Project Architecture
+
+```
+SolarWise/
+├── accounts/          # User authentication, profiles & dashboard
+├── calculator/        # Solar sizing calculation, OCR parsing & ML service
+├── vendors/           # Solar installer marketplace, quotes & vendor directory
+├── solarwise/         # Project settings, WSGI/ASGI configuration & root URLs
+├── templates/         # Clean HTML5 UI templates & components
+├── static/            # CSS styles and JavaScript frontend assets
+├── media/bills/       # Sample & user-uploaded electricity bills
+├── ml_model/          # Serialized Random Forest model (.pkl) & Jupyter notebook (.ipynb)
+├── data/              # Solar energy consumption dataset (2,500 building samples)
+├── manage.py          # Django management script
+└── requirements.txt   # Project dependencies
+```
 
 ---
 
-## 📊 Complete Technical Documentation
-For full architectural details, component breakdowns of every single HTML page, teacher customization guides, dataset origin analysis, and 4-member viva defense strategies, please refer to:
-👉 **[PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md)**
+## 🔬 Machine Learning Pipeline
+
+1. **Dataset**: 2,500 building profiles in `data/solar_consumption_data.csv` modeled under NREL PVWatts standards and Indian DISCOM progressive slab tariffs.
+2. **Model**: Trained Scikit-Learn `RandomForestRegressor` ($R^2 = 0.9981$, $\text{RMSE} = 0.55\text{ kW}$) saved in `ml_model/solar_model.pkl`.
+3. **Exploration & Training**: Interactive Jupyter Notebook available at `ml_model/solar_capacity_model.ipynb`.
+4. **Production Integration**: Loaded in `calculator/ml_service.py` to deliver real-time solar capacity recommendations with rooftop area safety bounds.
 
 ---
 *SolarWise &copy; 2026. Built with Django, Scikit-Learn & PyMuPDF for the Indian Clean Energy Rooftop Market.*

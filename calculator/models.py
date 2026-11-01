@@ -1,16 +1,14 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+# Solar calculation model: user input aur ML prediction result save karne ke liye
 class SolarCalculation(models.Model):
-    """
-    Model to store solar panel capacity estimations and electricity consumption details.
-    Associated with a registered user if logged in, or stored as guest calculation.
-    """
     CONNECTION_CHOICES = [
         ('Residential', 'Residential Home'),
         ('Commercial', 'Commercial / Office Building'),
     ]
 
+    # Agar user login hai toh user se link karenge, nahi toh guest calculation
     user = models.ForeignKey(
         User, 
         on_delete=models.CASCADE, 
@@ -19,7 +17,7 @@ class SolarCalculation(models.Model):
         blank=True
     )
     
-    # Input parameters
+    # Input fields
     monthly_bill_amount = models.FloatField(
         verbose_name="Monthly Bill Amount (₹)",
         help_text="Average monthly electricity bill in Indian Rupees (₹)."
@@ -52,7 +50,7 @@ class SolarCalculation(models.Model):
         verbose_name="Heavy Appliances Count (ACs, EV, Geysers)"
     )
 
-    # Machine Learning & Engineering Outputs
+    # ML model aur engineering formulas se calculate hue results
     recommended_capacity_kw = models.FloatField(
         verbose_name="Recommended Solar Capacity (kW)"
     )
@@ -75,7 +73,7 @@ class SolarCalculation(models.Model):
         verbose_name="Equivalent Trees Planted / Year"
     )
     
-    # Optional uploaded bill file
+    # Bill document upload (agar user ne bill upload kiya ho)
     bill_document = models.FileField(
         upload_to='bills/',
         null=True,
@@ -91,3 +89,60 @@ class SolarCalculation(models.Model):
     def __str__(self):
         user_name = self.user.username if self.user else "Guest"
         return f"{user_name} - {self.recommended_capacity_kw} kW ({self.created_at.strftime('%Y-%m-%d %H:%M')})"
+
+    @property
+    def is_feasible(self):
+        # Feasibility check: rooftop space aur bill amount ke criteria
+        if self.roof_area_sqft < 40 or self.roof_area_sqft < self.estimated_roof_usage_sqft:
+            return False
+        if self.monthly_bill_amount < 150 or self.monthly_consumption_kwh < 30:
+            return False
+        return True
+
+    @property
+    def unfeasible_reasons(self):
+        # Unfeasible hone par user ko clear reasons dikhane ke liye
+        reasons = []
+        if self.roof_area_sqft < 40:
+            reasons.append({
+                'title': 'Rooftop Area is Too Small',
+                'detail': f'You entered {self.roof_area_sqft:.0f} sq ft. A single standard 450W solar panel (with aluminum mounting frame and safety maintenance walkway) requires at least 40 sq ft. Solar panels physically cannot fit on this roof.'
+            })
+        elif self.roof_area_sqft < self.estimated_roof_usage_sqft:
+            reasons.append({
+                'title': 'Rooftop Area Deficit',
+                'detail': f'The minimum solar setup requires ~{self.estimated_roof_usage_sqft:.0f} sq ft of shadow-free rooftop, but your available space is only {self.roof_area_sqft:.0f} sq ft (shortfall of {self.estimated_roof_usage_sqft - self.roof_area_sqft:.0f} sq ft).'
+            })
+
+        if self.monthly_bill_amount < 150:
+            reasons.append({
+                'title': 'Monthly Electricity Bill is Too Low',
+                'detail': f'Your monthly bill is ₹{self.monthly_bill_amount:.0f}. Grid-tied rooftop solar systems are designed to offset substantial energy tariffs. A bill below ₹150 usually covers only basic fixed meter rent, meaning solar installation will not yield return on investment.'
+            })
+        if self.monthly_consumption_kwh < 30:
+            reasons.append({
+                'title': 'Very Low Monthly Consumption',
+                'detail': f'Your electricity consumption is only {self.monthly_consumption_kwh:.0f} units/month (less than 1 unit per day). DISCOM net-metering regulations generally do not permit or sanction on-grid solar plants for this minimal load.'
+            })
+        return reasons
+
+    @property
+    def remaining_roof_sqft(self):
+        # Bachha hua rooftop space
+        diff = self.roof_area_sqft - self.estimated_roof_usage_sqft
+        return max(0.0, round(diff, 1))
+
+    @property
+    def roof_deficit_sqft(self):
+        # Rooftop space ki kami
+        if self.roof_area_sqft < self.estimated_roof_usage_sqft:
+            return round(self.estimated_roof_usage_sqft - self.roof_area_sqft, 1)
+        return 0.0
+
+    @property
+    def roof_utilization_pct(self):
+        # Rooftop space ka percentage utilization
+        if self.roof_area_sqft <= 0:
+            return 100.0
+        return round((self.estimated_roof_usage_sqft / self.roof_area_sqft) * 100, 1)
+

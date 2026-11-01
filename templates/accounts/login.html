@@ -17,13 +17,6 @@
       </p>
     </div>
 
-    <!-- Demo Credentials Box -->
-    <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-bottom: 1.5rem; font-size: 0.85rem; color: #92400e;">
-      <strong>🔑 Quick Demo Credentials:</strong><br>
-      Username: <code style="background:#fef3c7; padding:0.1rem 0.3rem; border-radius:3px;">demouser</code> | 
-      Password: <code style="background:#fef3c7; padding:0.1rem 0.3rem; border-radius:3px;">SolarPassword123!</code>
-    </div>
-
     <form method="POST" action="{% url 'user_login' %}">
       {% csrf_token %}
 

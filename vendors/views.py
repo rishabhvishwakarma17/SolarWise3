@@ -1,3 +1,4 @@
+# Vendors views: installer directory, detail view aur site survey quote requests
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
@@ -6,32 +7,21 @@ from .models import Vendor, QuoteRequest
 from .forms import QuoteRequestForm
 from calculator.models import SolarCalculation
 
+# Solar vendors list display aur search/filter karne ka view
 def vendor_list_view(request):
-    """
-    Function: vendor_list_view
-    Purpose: Displays the full public directory of certified solar panel installation vendors.
-    Features:
-        - Filtering by Tier (Platinum, Gold, Silver).
-        - Sorting by Rating (highest first) or Turnkey Cost (lowest first).
-        - Search by vendor name or city.
-    Inputs:
-        - request: HTTP request with optional GET filter parameters (tier, sort, q)
-    Outputs:
-        - Rendered 'vendors/list.html' template
-    """
     vendors = Vendor.objects.filter(is_verified=True)
     
-    # Filter by Tier
+    # Tier ke according filter (Platinum, Gold, Silver)
     tier_filter = request.GET.get('tier')
     if tier_filter in ['Platinum', 'Gold', 'Silver']:
         vendors = vendors.filter(tier=tier_filter)
         
-    # Search query
+    # Search bar query (vendor name ya city match karna)
     query = request.GET.get('q')
     if query:
         vendors = vendors.filter(name__icontains=query) | vendors.filter(city__icontains=query)
         
-    # Sorting
+    # Sorting options (price, speed, rating)
     sort_by = request.GET.get('sort', 'rating')
     if sort_by == 'cost_low':
         vendors = vendors.order_by('base_cost_per_kw')
@@ -39,7 +29,7 @@ def vendor_list_view(request):
         vendors = vendors.order_by('-base_cost_per_kw')
     elif sort_by == 'speed':
         vendors = vendors.order_by('installation_days')
-    else: # Default highest rating
+    else: # Default: sabse achhi rating pehle
         vendors = vendors.order_by('-rating')
         
     return render(request, 'vendors/list.html', {
@@ -50,27 +40,15 @@ def vendor_list_view(request):
     })
 
 
+# Single vendor company profile aur sample packages dikhane ka view
 def vendor_detail_view(request, vendor_id):
-    """
-    Function: vendor_detail_view
-    Purpose: Displays the complete company profile of an individual solar contractor.
-    Features:
-        - Detailed technical specifications, warranties, and credentials.
-        - Direct quote inquiry form pre-bound to this vendor.
-        - Sample system pricing table (3 kW, 5 kW, 8 kW, 10 kW).
-    Inputs:
-        - request: HTTP request object
-        - vendor_id: Primary key of Vendor
-    Outputs:
-        - Rendered 'vendors/detail.html' template
-    """
     vendor = get_object_or_404(Vendor, id=vendor_id)
     
-    # Calculate sample pricing tiers for common rooftop systems
+    # Common system sizes ke pricing sample table ke liye calculate kiye
     sample_sizes = [3.0, 5.0, 7.5, 10.0]
     sample_quotes = [vendor.calculate_custom_quote(size) for size in sample_sizes]
     
-    # Initialize quote request form
+    # Quote request form initialize kar rahe hain
     initial_data = {
         'vendor': vendor.id,
         'system_size_kw': 5.0,
@@ -92,34 +70,22 @@ def vendor_detail_view(request, vendor_id):
     })
 
 
+# Customer quote request submit karne ka view (standard form & AJAX modal dono handle karta hai)
 @require_POST
 def request_quote_view(request):
-    """
-    Function: request_quote_view
-    Purpose: Processes solar installation quote and site survey requests from users.
-    Features:
-        - Validates contact details and system requirements.
-        - Links the quote to the user account (if authenticated) and solar calculation.
-        - Stores the lead in SQLite for vendor dispatch.
-        - Supports both standard form submission and AJAX modal submission.
-    Inputs:
-        - request: POST request containing QuoteRequestForm data
-    Outputs:
-        - JsonResponse (if AJAX) or HTTP redirect with flash notification
-    """
     form = QuoteRequestForm(request.POST)
     if form.is_valid():
         quote = form.save(commit=False)
         
-        # Link user if logged in
+        # User logged in hai toh link kar do
         if request.user.is_authenticated:
             quote.user = request.user
             
         quote.save()
         
-        msg = f"Success! Your quote request for {quote.system_size_kw} kW has been sent to {quote.vendor.name}. A certified technician will contact you within 24 hours."
+        msg = f"Success! Your quote request for {quote.system_size_kw} kW has been sent to {quote.vendor.name}. A technician will contact you shortly."
         
-        # Return JSON if requested via AJAX
+        # Agar popup modal se AJAX request aayi hai
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({
                 'success': True,
@@ -129,7 +95,7 @@ def request_quote_view(request):
             
         messages.success(request, msg)
         
-        # Redirect back to calculation result if calculation ID is present
+        # Calculation page se aaye the toh wahin wapas redirect
         if quote.calculation:
             return redirect('calculation_result', calculation_id=quote.calculation.id)
         return redirect('vendor_detail', vendor_id=quote.vendor.id)
@@ -137,5 +103,5 @@ def request_quote_view(request):
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({'success': False, 'errors': form.errors}, status=400)
             
-        messages.error(request, "Failed to submit quote request. Please check all required fields.")
+        messages.error(request, "Quote request submit nahi ho payi. Please check details.")
         return redirect('vendor_list')

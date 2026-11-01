@@ -2,11 +2,8 @@ from django.db import models
 from django.contrib.auth.models import User
 from calculator.models import SolarCalculation
 
+# Solar vendor profile model (installer company information and metrics)
 class Vendor(models.Model):
-    """
-    Solar installation company/contractor profile with pricing, ratings,
-    warranties, and turnkey installation capabilities.
-    """
     TIER_CHOICES = [
         ('Platinum', 'Platinum Partner (Top Rated)'),
         ('Gold', 'Gold Verified Partner'),
@@ -18,13 +15,13 @@ class Vendor(models.Model):
     tagline = models.CharField(max_length=255, verbose_name="Short Tagline / Specialty")
     tier = models.CharField(max_length=20, choices=TIER_CHOICES, default='Gold')
     
-    # Performance & Quality Metrics
+    # Rating aur efficiency metrics
     rating = models.FloatField(default=4.8, verbose_name="Customer Rating (out of 5.0)")
     reviews_count = models.IntegerField(default=120, verbose_name="Number of Verified Reviews")
     warranty_years = models.IntegerField(default=25, verbose_name="Performance Warranty (Years)")
     efficiency_rating = models.FloatField(default=21.2, verbose_name="Panel Efficiency (%)")
     
-    # Financial & Delivery Metrics
+    # Cost per kW aur delivery time
     base_cost_per_kw = models.FloatField(
         default=58000.0,
         verbose_name="Turnkey Cost per kW (₹)",
@@ -36,14 +33,14 @@ class Vendor(models.Model):
         help_text="Average days from site survey to commissioned system."
     )
     
-    # Location & Contact
+    # Contact details
     city = models.CharField(max_length=100, default="Metropolitan Area")
     state = models.CharField(max_length=100, default="National")
     phone = models.CharField(max_length=30, default="+1 (800) 555-SOLAR")
     email = models.EmailField(default="contact@solarvendor.com")
     website = models.URLField(blank=True, default="https://example.com")
     
-    # Verification & Badges
+    # Badges aur details
     is_verified = models.BooleanField(default=True, verbose_name="Verified Solar Installer")
     badges = models.CharField(
         max_length=255,
@@ -69,27 +66,21 @@ class Vendor(models.Model):
         return f"{self.name} ({self.rating}★ | ₹{self.base_cost_per_kw:,.0f}/kW)"
 
     def get_badge_list(self):
-        """Returns list of badges for easy iteration in templates"""
+        # Template me badge tags iterate karne ke liye helper
         if not self.badges:
             return []
         return [b.strip() for b in self.badges.split(',') if b.strip()]
 
     def calculate_custom_quote(self, capacity_kw, sunlight_hours=5.2, monthly_bill=3500.0):
-        """
-        Dynamically calculates vendor-specific metrics for a given solar kW requirement:
-        - Total Installation Cost in Indian Rupees (₹)
-        - Annual & 25-Year Lifetime Electricity Generation (kWh)
-        - Estimated Total Installation Timeline
-        - Annual Financial Savings & Estimated Payback Period
-        """
+        # Particular recommended kW ke basis pe vendor ka custom quote calculate karna
         total_cost = round(capacity_kw * self.base_cost_per_kw, 2)
         
-        # Generation: kW * peak sun hours * 365 * system efficiency adjustment
+        # Generation formula: kW * peak sun hours * 365 * efficiency adjustment
         efficiency_factor = (self.efficiency_rating / 20.0)
         annual_gen = round(capacity_kw * sunlight_hours * 365 * 0.78 * efficiency_factor, 1)
-        lifetime_gen = round(annual_gen * 25 * 0.90, 1) # 90% average output over 25 years
+        lifetime_gen = round(annual_gen * 25 * 0.90, 1) # 25 saal ka estimated generation
         
-        # Financial estimates using Indian electricity tariff (~₹7.50/kWh)
+        # Bill savings calculation (approx 7.50 Rs per unit)
         annual_savings = round(min(monthly_bill * 12 * 0.90, annual_gen * 7.50), 2)
         payback_years = round(total_cost / max(1000.0, annual_savings), 1)
         
@@ -112,10 +103,8 @@ class Vendor(models.Model):
         }
 
 
+# Quote / site survey inquiry request model
 class QuoteRequest(models.Model):
-    """
-    Lead / Quote inquiry placed by a user for a specific vendor and solar calculation.
-    """
     STATUS_CHOICES = [
         ('Pending', 'Inquiry Received'),
         ('Reviewing', 'Vendor Reviewing'),
@@ -127,13 +116,13 @@ class QuoteRequest(models.Model):
     calculation = models.ForeignKey(SolarCalculation, on_delete=models.SET_NULL, null=True, blank=True, related_name='quote_requests')
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='quote_requests')
     
-    # Customer Details
+    # Customer details
     customer_name = models.CharField(max_length=120, verbose_name="Customer Full Name")
     customer_email = models.EmailField(verbose_name="Email Address")
     customer_phone = models.CharField(max_length=30, verbose_name="Contact Phone Number")
     installation_address = models.TextField(verbose_name="Property / Rooftop Address")
     
-    # Sizing & Financials
+    # System size aur estimate
     system_size_kw = models.FloatField(verbose_name="Requested System Size (kW)")
     estimated_total_cost = models.FloatField(verbose_name="Estimated Turnkey Cost")
     notes = models.TextField(blank=True, verbose_name="Additional Requirements or Notes")

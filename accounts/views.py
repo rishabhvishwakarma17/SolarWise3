@@ -1,3 +1,4 @@
+# User authentication views (signup, login, logout, user dashboard)
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
@@ -6,19 +7,8 @@ from .forms import UserRegistrationForm, UserLoginForm
 from calculator.models import SolarCalculation
 from vendors.models import QuoteRequest
 
+# New user registration view
 def user_signup_view(request):
-    """
-    Function: user_signup_view
-    Purpose: Handles user account creation in SQLite database.
-    Features:
-        - Creates User record with securely hashed password using PBKDF2/SHA256.
-        - Automatically creates associated UserProfile for phone and address.
-        - Automatically logs in the new user and redirects to their dashboard.
-    Inputs:
-        - request: HTTP request (GET displays form, POST processes registration)
-    Outputs:
-        - Rendered 'accounts/signup.html' or redirect to 'user_dashboard'
-    """
     if request.user.is_authenticated:
         return redirect('user_dashboard')
 
@@ -29,36 +19,26 @@ def user_signup_view(request):
             user.set_password(form.cleaned_data['password'])
             user.save()
             
-            # Update user profile with phone and city
+            # Profile me phone aur city update kar rahe hain
             profile = user.profile
             profile.phone = form.cleaned_data.get('phone', '')
             profile.city = form.cleaned_data.get('city', '')
             profile.save()
             
-            # Log the user in immediately
+            # Signup ke turant baad auto-login
             login(request, user)
-            messages.success(request, f"Welcome to SolarWise, {user.first_name or user.username}! Your account has been created.")
+            messages.success(request, f"Welcome to SolarWise, {user.first_name or user.username}!")
             return redirect('user_dashboard')
         else:
-            messages.error(request, "Registration could not be completed. Please review errors below.")
+            messages.error(request, "Registration me kuch problem hui, details check karein.")
     else:
         form = UserRegistrationForm()
 
     return render(request, 'accounts/signup.html', {'form': form})
 
 
+# Existing user login view
 def user_login_view(request):
-    """
-    Function: user_login_view
-    Purpose: Authenticates user credentials against the SQLite database.
-    Features:
-        - Uses Django's secure authentication backend.
-        - Supports redirect to 'next' destination after login.
-    Inputs:
-        - request: HTTP request (GET displays login form, POST validates credentials)
-    Outputs:
-        - Rendered 'accounts/login.html' or redirect to dashboard/target URL
-    """
     if request.user.is_authenticated:
         return redirect('user_dashboard')
 
@@ -73,45 +53,27 @@ def user_login_view(request):
                 messages.success(request, f"Welcome back, {user.first_name or user.username}!")
                 next_url = request.GET.get('next') or 'user_dashboard'
                 return redirect(next_url)
-        messages.error(request, "Invalid username or password. Please try again.")
+        messages.error(request, "Invalid username or password.")
     else:
         form = UserLoginForm()
 
     return render(request, 'accounts/login.html', {'form': form})
 
 
+# Logout view
 def user_logout_view(request):
-    """
-    Function: user_logout_view
-    Purpose: Terminates the current user session.
-    Inputs:
-        - request: HTTP request
-    Outputs:
-        - Redirects to home page with status message
-    """
     logout(request)
-    messages.info(request, "You have been securely logged out.")
+    messages.info(request, "Successfully logged out.")
     return redirect('home')
 
 
+# User profile dashboard - saved calculations aur quote requests dikhata hai
 @login_required
 def user_dashboard_view(request):
-    """
-    Function: user_dashboard_view
-    Purpose: Private user dashboard displaying solar estimations and vendor quote history.
-    Features:
-        - Lists all past solar capacity estimations made by the user.
-        - Displays status of all submitted vendor quote inquiries.
-        - Computes aggregate solar potential: total kW analyzed, total annual savings potential.
-    Inputs:
-        - request: Authenticated HTTP request
-    Outputs:
-        - Rendered 'accounts/dashboard.html' template
-    """
     calculations = SolarCalculation.objects.filter(user=request.user)
     quotes = QuoteRequest.objects.filter(user=request.user).select_related('vendor', 'calculation')
     
-    # Compute aggregate stats
+    # Cumulative stats calculate kar rahe hain dashboard summary cards ke liye
     total_calculations = calculations.count()
     total_potential_kw = sum(c.recommended_capacity_kw for c in calculations)
     total_potential_savings = sum(c.estimated_monthly_savings * 12 for c in calculations)

@@ -1,10 +1,8 @@
 from django import forms
 from .models import QuoteRequest
 
+# Form for booking solar site survey / quote request with a selected vendor
 class QuoteRequestForm(forms.ModelForm):
-    """
-    Form allowing users to request a formal quote and free site survey from a selected solar vendor.
-    """
     class Meta:
         model = QuoteRequest
         fields = [
@@ -35,7 +33,7 @@ class QuoteRequestForm(forms.ModelForm):
             }),
             'customer_phone': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': '+1 (555) 234-5678',
+                'placeholder': '+91 98765 43210',
                 'required': 'required'
             }),
             'installation_address': forms.Textarea(attrs={
@@ -48,5 +46,5 @@ class QuoteRequestForm(forms.ModelForm):
                 'class': 'form-control',
                 'rows': 2,
                 'placeholder': 'Any specific roof requirements, battery backup preference, or best time to call...'
-            }),
+            })
         }

@@ -1,10 +1,7 @@
-/**
- * SolarWise - Clean Energy Platform Client-Side Interactions
- * Handles bill dropzone scanning, dynamic tabs, interactive quote modal, and sorting.
- */
+// Frontend interactions: bill dropzone, tab switching, quote modal
 
 document.addEventListener('DOMContentLoaded', function () {
-  // 1. Mobile Menu Toggle
+  // Mobile responsive navbar toggle
   const navToggleBtn = document.getElementById('navToggleBtn');
   const navLinks = document.getElementById('navLinks');
   if (navToggleBtn && navLinks) {
@@ -13,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 2. Calculator Tab Switching
+  // Calculator tabs (Tab 1: Bill Upload vs Tab 2: Manual Entry)
   const tabButtons = document.querySelectorAll('.calc-tab');
   const tabContents = document.querySelectorAll('.calc-tab-content');
 
@@ -21,11 +18,9 @@ document.addEventListener('DOMContentLoaded', function () {
     button.addEventListener('click', function () {
       const targetTab = this.getAttribute('data-tab');
 
-      // Update button active state
       tabButtons.forEach(btn => btn.classList.remove('active'));
       this.classList.add('active');
 
-      // Update content visibility
       tabContents.forEach(content => {
         content.classList.remove('active');
         if (content.id === targetTab) {
@@ -35,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // 3. Bill Upload Drag & Drop and Instant AJAX Parser
+  // Bill upload dropzone aur AJAX call
   const billDropzone = document.getElementById('billDropzone');
   const quickBillInput = document.getElementById('quick_bill_file');
   const parseStatusDiv = document.getElementById('parseStatus');
@@ -43,14 +38,14 @@ document.addEventListener('DOMContentLoaded', function () {
   const extractedTextSummary = document.getElementById('extractedTextSummary');
 
   if (billDropzone && quickBillInput) {
-    // Click on dropzone triggers hidden file input
+    // Dropzone pe click karne se hidden file input open hoga
     billDropzone.addEventListener('click', function (e) {
       if (e.target !== quickBillInput) {
         quickBillInput.click();
       }
     });
 
-    // Drag-over styling
+    // Drag-drop events styling
     ['dragenter', 'dragover'].forEach(eventName => {
       billDropzone.addEventListener(eventName, function (e) {
         e.preventDefault();
@@ -67,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
-    // Handle dropped file
+    // File drop event
     billDropzone.addEventListener('drop', function (e) {
       const files = e.dataTransfer.files;
       if (files.length > 0) {
@@ -76,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    // Handle file selected via browser file picker
+    // Browser file picker se select hui file
     quickBillInput.addEventListener('change', function () {
       if (this.files && this.files.length > 0) {
         handleBillUpload(this.files[0]);
@@ -87,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function handleBillUpload(file) {
     if (!file) return;
 
-    // Show status indicator
+    // Loading spinner dikhana
     if (parseStatusDiv) {
       parseStatusDiv.style.display = 'block';
       parseStatusDiv.innerHTML = `
@@ -103,9 +98,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const formData = new FormData();
     formData.append('bill_file', file);
 
-    // Get CSRF token
     const csrfToken = getCookie('csrftoken');
 
+    // AJAX POST request bhejna parser endpoint pe
     fetch('/estimate/ajax/parse-bill/', {
       method: 'POST',
       headers: {
@@ -117,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .then(response => response.json())
       .then(data => {
         if (data.success) {
-          // Pre-populate manual form inputs
+          // Form fields auto-fill kar rahe hain extracted values se
           const consumptionField = document.getElementById('id_monthly_consumption_kwh');
           const billField = document.getElementById('id_monthly_bill_amount');
           const connectionField = document.getElementById('id_connection_type');
@@ -132,7 +127,6 @@ document.addEventListener('DOMContentLoaded', function () {
             connectionField.value = data.connection_type;
           }
 
-          // Show extraction message
           if (parseStatusDiv) {
             parseStatusDiv.style.display = 'none';
           }
@@ -148,12 +142,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           }
 
-          // Switch user to the details tab smoothly so they can inspect and submit
+          // User ko smooth scroll karke details tab pe le aao
           const manualTabBtn = document.querySelector('[data-tab="tab-manual"]');
           if (manualTabBtn) {
             setTimeout(() => {
               manualTabBtn.click();
-              // Scroll slightly to the form
               const calcWrapper = document.querySelector('.calc-wrapper');
               if (calcWrapper) {
                 calcWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -161,6 +154,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 600);
           }
         } else {
+          // Error alert agar valid bill nahi mila
           if (parseStatusDiv) {
             parseStatusDiv.style.display = 'block';
             parseStatusDiv.innerHTML = `
@@ -194,7 +188,7 @@ document.addEventListener('DOMContentLoaded', function () {
       });
   }
 
-  // 4. Interactive Quote Request Modal Logic
+  // Quote request popup modal logic
   const quoteModal = document.getElementById('quoteModal');
   const quoteModalClose = document.getElementById('quoteModalClose');
   const quoteButtons = document.querySelectorAll('.btn-open-quote-modal');
@@ -226,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }
 
-    // Close when clicking outside modal container
+    // Modal ke bahar click karne pe close ho jaye
     quoteModal.addEventListener('click', function (e) {
       if (e.target === quoteModal) {
         quoteModal.classList.remove('open');
@@ -234,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Helper: Read CSRF cookie
+  // Django CSRF token cookie helper function
   function getCookie(name) {
     let cookieValue = null;
     if (document.cookie && document.cookie !== '') {
