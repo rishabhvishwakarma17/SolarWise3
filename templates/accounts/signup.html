@@ -51,10 +51,16 @@
         <div class="form-group">
           <label class="form-label">Phone (Optional)</label>
           {{ form.phone }}
+          {% if form.phone.errors %}
+            <span style="color:#dc2626; font-size:0.8rem; display:block; margin-top:0.25rem;">{{ form.phone.errors.0 }}</span>
+          {% endif %}
         </div>
         <div class="form-group">
           <label class="form-label">City / Region (Optional)</label>
           {{ form.city }}
+          {% if form.city.errors %}
+            <span style="color:#dc2626; font-size:0.8rem; display:block; margin-top:0.25rem;">{{ form.city.errors.0 }}</span>
+          {% endif %}
         </div>
       </div>
 

@@ -39,10 +39,10 @@ def solar_calculator_view(request):
             bill_amount = form.cleaned_data['monthly_bill_amount']
             consumption_kwh = form.cleaned_data['monthly_consumption_kwh']
             roof_area = form.cleaned_data['roof_area_sqft']
-            sunlight_hrs = form.cleaned_data['sunlight_hours'] or 5.2
+            sunlight_hrs = form.cleaned_data.get('sunlight_hours') or 5.2
             conn_type = form.cleaned_data['connection_type']
-            occupants = form.cleaned_data['occupants_count'] or 4
-            heavy_apps = form.cleaned_data['heavy_appliances_count'] or 2
+            occupants = form.cleaned_data.get('occupants_count') or 4
+            heavy_apps = form.cleaned_data.get('heavy_appliances_count') or 0
             
             # Model prediction aur solar calculation ka logic call kiya
             ml_results = predict_solar_system(
@@ -73,15 +73,10 @@ def solar_calculator_view(request):
                 messages.warning(request, "Feasibility Alert: Your property does not meet the minimum requirements for solar installation. Please review the detailed constraints below.")
             return redirect('calculation_result', calculation_id=calc_instance.id)
         else:
-            messages.error(request, "Form me kuch error hai, please check details.")
+            messages.error(request, "Please correct the highlighted errors in the form below.")
     else:
-        # Default initial data form ke liye
-        initial_data = {
-            'sunlight_hours': 5.2,
-            'occupants_count': 4,
-            'heavy_appliances_count': 2,
-            'connection_type': 'Residential'
-        }
+        # Default initial data - fields blank rahenge (no pre-filled numbers or dropdown selections)
+        initial_data = {}
         # Agar URL params me values aayi hain toh prefill karenge
         if 'bill' in request.GET:
             try:

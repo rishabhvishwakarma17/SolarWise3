@@ -14,7 +14,7 @@ from vendors.models import Vendor
 from django.contrib.auth.models import User
 
 def seed_database():
-    print("Database me vendors populate kar rahe hain...")
+    print("Populating vendors in database...")
     
     vendors_data = [
         {

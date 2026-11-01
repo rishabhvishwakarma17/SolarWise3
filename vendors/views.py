@@ -103,5 +103,5 @@ def request_quote_view(request):
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({'success': False, 'errors': form.errors}, status=400)
             
-        messages.error(request, "Quote request submit nahi ho payi. Please check details.")
+        messages.error(request, "Failed to submit quote request. Please check the details and try again.")
         return redirect('vendor_list')

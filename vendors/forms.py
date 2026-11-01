@@ -48,3 +48,16 @@ class QuoteRequestForm(forms.ModelForm):
                 'placeholder': 'Any specific roof requirements, battery backup preference, or best time to call...'
             })
         }
+
+    def clean_customer_phone(self):
+        import re
+        phone = self.cleaned_data.get('customer_phone', '').strip()
+        if re.search(r'[a-zA-Z]', phone):
+            raise forms.ValidationError("Phone number cannot contain letters.")
+        cleaned = re.sub(r'[\s\-\(\)]', '', phone)
+        digits_only = re.sub(r'^\+91', '', cleaned)
+        digits_only = re.sub(r'^\+', '', digits_only)
+        if not digits_only.isdigit() or len(digits_only) < 10 or len(digits_only) > 15:
+            raise forms.ValidationError("Please enter a valid phone number (at least 10 digits).")
+        return phone
+

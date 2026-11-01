@@ -14,7 +14,7 @@ def get_solar_model():
     if _MODEL_PACKAGE is None:
         model_path = os.path.join(settings.BASE_DIR, 'ml_model', 'solar_model.pkl')
         if not os.path.exists(model_path):
-            raise FileNotFoundError(f"ML Model file nahi mili: {model_path}. Pehle model save karna padega.")
+            raise FileNotFoundError(f"ML Model file not found at: {model_path}. Please train and save the model first.")
         _MODEL_PACKAGE = joblib.load(model_path)
     return _MODEL_PACKAGE
 

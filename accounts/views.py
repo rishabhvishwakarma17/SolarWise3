@@ -29,8 +29,6 @@ def user_signup_view(request):
             login(request, user)
             messages.success(request, f"Welcome to SolarWise, {user.first_name or user.username}!")
             return redirect('user_dashboard')
-        else:
-            messages.error(request, "Registration me kuch problem hui, details check karein.")
     else:
         form = UserRegistrationForm()
 

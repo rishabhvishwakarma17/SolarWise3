@@ -6,6 +6,6 @@ class Command(BaseCommand):
     help = 'Populates the database with initial solar vendors and demo account'
 
     def handle(self, *args, **options):
-        self.stdout.write("Seeding process shuru kar rahe hain...")
+        self.stdout.write("Starting database seeding process...")
         seed_database()
-        self.stdout.write(self.style.SUCCESS("Vendors successfully seed ho gaye!"))
+        self.stdout.write(self.style.SUCCESS("Vendors seeded successfully!"))
