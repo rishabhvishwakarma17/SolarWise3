@@ -123,16 +123,27 @@ def calculation_result_view(request, calculation_id):
     # Active verified vendors fetch kiye
     all_vendors = Vendor.objects.filter(is_verified=True)
     
-    # Har vendor ka customized pricing aur generation calculate kar rahe hain
+    from vendors.subsidy_service import calculate_government_incentive
+    
+    # Har vendor ka customized pricing, generation aur govt subsidy calculate kar rahe hain
     vendor_quotes = []
     for vendor in all_vendors:
         quote = vendor.calculate_custom_quote(
             capacity_kw=calculation.recommended_capacity_kw,
             sunlight_hours=calculation.sunlight_hours,
-            monthly_bill=calculation.monthly_bill_amount
+            monthly_bill=calculation.monthly_bill_amount,
+            connection_type=calculation.connection_type
         )
         quote['vendor_obj'] = vendor
         vendor_quotes.append(quote)
+        
+    # User ke property connection type ke according government subsidy summary
+    avg_cost = (calculation.recommended_capacity_kw * 58000.0) if calculation.recommended_capacity_kw else 0.0
+    govt_incentive_info = calculate_government_incentive(
+        capacity_kw=calculation.recommended_capacity_kw,
+        total_cost=avg_cost,
+        connection_type=calculation.connection_type
+    )
         
     # Vendor cards sort karne ka logic (rating, cost, ya speed ke basis pe)
     sort_by = request.GET.get('sort', 'rating_desc')
@@ -160,6 +171,7 @@ def calculation_result_view(request, calculation_id):
     context = {
         'calculation': calculation,
         'vendor_quotes': vendor_quotes,
+        'govt_incentive_info': govt_incentive_info,
         'quote_form': quote_form,
         'sort_by': sort_by
     }

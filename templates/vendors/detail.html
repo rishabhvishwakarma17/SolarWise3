@@ -66,11 +66,12 @@
         <div style="overflow-x: auto;">
           <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
             <thead>
-              <tr style="border-bottom: 2px solid var(--border-light); color: var(--text-muted);">
+              <tr style="border-bottom: 2px solid var(--border-light); color: var(--text-muted); font-size: 0.85rem;">
                 <th style="padding: 0.75rem 0.5rem;">Capacity</th>
-                <th style="padding: 0.75rem 0.5rem;">Turnkey Cost</th>
+                <th style="padding: 0.75rem 0.5rem;">Gross Turnkey</th>
+                <th style="padding: 0.75rem 0.5rem; color: #059669;">PM Surya Ghar Subsidy</th>
+                <th style="padding: 0.75rem 0.5rem;">Net Customer Cost</th>
                 <th style="padding: 0.75rem 0.5rem;">Annual Output</th>
-                <th style="padding: 0.75rem 0.5rem;">Turnaround</th>
                 <th style="padding: 0.75rem 0.5rem; text-align: right;">Action</th>
               </tr>
             </thead>
@@ -78,24 +79,35 @@
               {% for sq in sample_quotes %}
                 <tr style="border-bottom: 1px solid var(--border-light);">
                   <td style="padding: 1rem 0.5rem; font-weight: 700; color: var(--color-primary);">
-                    {{ forloop.counter|add:2 }} kW Package
+                    {% if forloop.counter == 1 %}3.0 kW
+                    {% elif forloop.counter == 2 %}5.0 kW
+                    {% elif forloop.counter == 3 %}7.5 kW
+                    {% else %}10.0 kW
+                    {% endif %}
                   </td>
-                  <td style="padding: 1rem 0.5rem; font-weight: 600; color: #059669;">
+                  <td style="padding: 1rem 0.5rem; color: var(--text-muted); font-size: 0.9rem;">
                     ₹{{ sq.total_cost|floatformat:0 }}
                   </td>
-                  <td style="padding: 1rem 0.5rem;">
+                  <td style="padding: 1rem 0.5rem; font-weight: 700; color: #059669;">
+                    - ₹{{ sq.subsidy_amount|floatformat:0 }}
+                  </td>
+                  <td style="padding: 1rem 0.5rem; font-weight: 800; color: #059669; font-size: 1.05rem;">
+                    ₹{{ sq.net_effective_cost|floatformat:0 }}
+                  </td>
+                  <td style="padding: 1rem 0.5rem; font-size: 0.88rem;">
                     {{ sq.annual_generation_kwh }} kWh/yr
                   </td>
-                  <td style="padding: 1rem 0.5rem;">
-                    {{ sq.installation_time_range }}
-                  </td>
                   <td style="padding: 1rem 0.5rem; text-align: right;">
-                    <button type="button" class="btn btn-outline btn-sm btn-open-quote-modal"
+                    <button type="button" class="btn btn-solar btn-sm btn-open-quote-modal"
                             data-vendor-id="{{ vendor.id }}"
                             data-vendor-name="{{ vendor.name }}"
-                            data-system-kw="{{ forloop.counter|add:2 }}.0"
-                            data-est-cost="{{ sq.total_cost }}">
-                      Select &rarr;
+                            data-system-kw="{% if forloop.counter == 1 %}3.0{% elif forloop.counter == 2 %}5.0{% elif forloop.counter == 3 %}7.5{% else %}10.0{% endif %}"
+                            data-est-cost="{{ sq.net_effective_cost|floatformat:0 }}"
+                            data-gross-cost="{{ sq.total_cost|floatformat:0 }}"
+                            data-subsidy-amount="{{ sq.subsidy_amount|floatformat:0 }}"
+                            data-is-subsidy="true"
+                            data-scheme-name="PM Surya Ghar: Muft Bijli Yojana">
+                      Book Survey &rarr;
                     </button>
                   </td>
                 </tr>

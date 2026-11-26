@@ -7,11 +7,56 @@
 <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
 
   <!-- Page Header -->
-  <div style="margin-bottom: 2.5rem;">
+  <div style="margin-bottom: 2rem;">
     <h1 style="font-size: 2.3rem; margin-bottom: 0.5rem;">Certified Rooftop Solar Installers</h1>
     <p style="color: var(--text-muted); font-size: 1.05rem;">
       Browse, compare, and book certified solar installation companies verified for quality, safety, and warranties.
     </p>
+  </div>
+
+  <!-- Indian Government Rooftop Solar Subsidies & Schemes Reference Card -->
+  <div style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border: 1.5px solid #a7f3d0; border-radius: var(--radius-md); padding: 1.5rem 1.75rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: #059669; color: #ffffff; padding: 0.2rem 0.65rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem;">
+          <span>🇮🇳</span> National Solar Subsidy Framework (MNRE)
+        </div>
+        <h3 style="font-size: 1.25rem; color: #065f46; margin-bottom: 0.25rem;">
+          Available Government Subsidies & Schemes for Your Installation
+        </h3>
+        <p style="font-size: 0.88rem; color: #047857;">
+          All SolarWise verified installers use MNRE ALMM-approved Domestic Content (DCR) panels eligible for direct bank transfers.
+        </p>
+      </div>
+      
+      <a href="https://pmsuryaghar.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+        National Portal (pmsuryaghar.gov.in) &rarr;
+      </a>
+    </div>
+
+    <!-- Slabs Grid -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; font-size: 0.82rem;">
+      <div style="background: #ffffff; border: 1px solid #d1fae5; border-radius: var(--radius-sm); padding: 0.75rem 0.9rem;">
+        <span style="color: var(--text-muted); display: block;">1 kW Residential</span>
+        <strong style="color: #059669; font-size: 1.1rem; display: block;">₹30,000 Subsidy</strong>
+        <span style="color: var(--text-muted); font-size: 0.75rem;">PM Surya Ghar DBT</span>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d1fae5; border-radius: var(--radius-sm); padding: 0.75rem 0.9rem;">
+        <span style="color: var(--text-muted); display: block;">2 kW Residential</span>
+        <strong style="color: #059669; font-size: 1.1rem; display: block;">₹60,000 Subsidy</strong>
+        <span style="color: var(--text-muted); font-size: 0.75rem;">₹30,000 per kW</span>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d1fae5; border-radius: var(--radius-sm); padding: 0.75rem 0.9rem;">
+        <span style="color: var(--text-muted); display: block;">3 kW+ Residential</span>
+        <strong style="color: #059669; font-size: 1.1rem; display: block;">₹78,000 Max Cap</strong>
+        <span style="color: var(--text-muted); font-size: 0.75rem;">Maximum central CFA</span>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d1fae5; border-radius: var(--radius-sm); padding: 0.75rem 0.9rem;">
+        <span style="color: var(--text-muted); display: block;">Commercial / Offices</span>
+        <strong style="color: #0284c7; font-size: 1.1rem; display: block;">40% Sec 32 Write-Off</strong>
+        <span style="color: var(--text-muted); font-size: 0.75rem;">+ 100% GST ITC Claim</span>
+      </div>
+    </div>
   </div>
 
   <!-- Filter & Search Controls -->
@@ -94,6 +139,9 @@
 
           <!-- Badges -->
           <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem;">
+            <span style="background: #ecfdf5; border: 1px solid #a7f3d0; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 4px; color: #065f46;">
+              ✓ PM Surya Ghar Empaneled
+            </span>
             {% for badge in vendor.get_badge_list %}
               <span style="background: #ffffff; border: 1px solid var(--border-light); font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--text-muted);">
                 {{ badge }}

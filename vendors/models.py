@@ -71,7 +71,7 @@ class Vendor(models.Model):
             return []
         return [b.strip() for b in self.badges.split(',') if b.strip()]
 
-    def calculate_custom_quote(self, capacity_kw, sunlight_hours=5.2, monthly_bill=3500.0):
+    def calculate_custom_quote(self, capacity_kw, sunlight_hours=5.2, monthly_bill=3500.0, connection_type="Residential"):
         # Particular recommended kW ke basis pe vendor ka custom quote calculate karna
         total_cost = round(capacity_kw * self.base_cost_per_kw, 2)
         
@@ -82,7 +82,14 @@ class Vendor(models.Model):
         
         # Bill savings calculation (approx 7.50 Rs per unit)
         annual_savings = round(min(monthly_bill * 12 * 0.90, annual_gen * 7.50), 2)
-        payback_years = round(total_cost / max(1000.0, annual_savings), 1)
+        
+        # Indian Government Subsidy / Tax Incentive calculate kar rahe hain (PM Surya Ghar / Sec 32)
+        from .subsidy_service import calculate_government_incentive
+        gov_incentive = calculate_government_incentive(capacity_kw, total_cost, connection_type)
+        
+        # Payback period net out-of-pocket investment ke hisab se calculate kiya
+        effective_investment = gov_incentive['net_effective_cost']
+        payback_years = round(effective_investment / max(1000.0, annual_savings), 1)
         
         return {
             'vendor_id': self.id,
@@ -99,7 +106,10 @@ class Vendor(models.Model):
             'warranty_years': self.warranty_years,
             'annual_savings': annual_savings,
             'payback_years': payback_years,
-            'badges': self.get_badge_list()
+            'badges': self.get_badge_list(),
+            'subsidy_amount': gov_incentive['subsidy_amount'],
+            'net_effective_cost': gov_incentive['net_effective_cost'],
+            'gov_incentive': gov_incentive
         }
 
 

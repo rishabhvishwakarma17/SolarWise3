@@ -12,6 +12,32 @@
     </div>
 
     <div class="modal-body">
+      <!-- Government Subsidy & Price Breakdown Box -->
+      <div id="modalSubsidyBox" style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:var(--radius-sm); padding:0.85rem 1rem; margin-bottom:1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.4rem;">
+          <span style="font-size:0.85rem; color:#065f46; font-weight:700;" id="modalSchemeTitle">
+            🇮🇳 PM Surya Ghar: Muft Bijli Yojana
+          </span>
+          <span style="font-size:0.75rem; color:#059669; font-weight:700; background:#d1fae5; border:1px solid #a7f3d0; padding:0.15rem 0.5rem; border-radius:99px;" id="modalDbtBadge">
+            Direct Benefit Transfer
+          </span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; font-size:0.82rem; text-align:center;">
+          <div style="background:#ffffff; padding:0.45rem 0.3rem; border-radius:4px; border:1px solid #d1fae5;">
+            <span style="color:var(--text-muted); display:block; font-size:0.74rem;">Gross Turnkey:</span>
+            <strong style="color:var(--text-main);" id="modalGrossCost">₹0</strong>
+          </div>
+          <div style="background:#ffffff; padding:0.45rem 0.3rem; border-radius:4px; border:1px solid #d1fae5;">
+            <span style="color:var(--text-muted); display:block; font-size:0.74rem;">Govt Subsidy:</span>
+            <strong style="color:#059669;" id="modalSubsidyVal">- ₹0</strong>
+          </div>
+          <div style="background:#ffffff; padding:0.45rem 0.3rem; border-radius:4px; border:1px solid #d1fae5;">
+            <span style="color:var(--text-muted); display:block; font-size:0.74rem;">Net Investment:</span>
+            <strong style="color:#059669; font-size:0.95rem;" id="modalNetCost">₹0</strong>
+          </div>
+        </div>
+      </div>
+
       <form action="{% url 'request_quote' %}" method="POST" id="quoteModalForm">
         {% csrf_token %}
         <!-- Hidden Inputs populated dynamically by JavaScript -->

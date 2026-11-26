@@ -204,11 +204,36 @@ document.addEventListener('DOMContentLoaded', function () {
         const vendorName = this.getAttribute('data-vendor-name');
         const systemKw = this.getAttribute('data-system-kw');
         const estCost = this.getAttribute('data-est-cost');
+        const grossCost = this.getAttribute('data-gross-cost') || estCost;
+        const subsidyAmount = this.getAttribute('data-subsidy-amount') || '0';
+        const isSubsidy = this.getAttribute('data-is-subsidy') !== 'false';
+        const schemeName = this.getAttribute('data-scheme-name') || 'PM Surya Ghar: Muft Bijli Yojana';
 
         if (modalVendorName) modalVendorName.textContent = vendorName;
         if (modalInputVendor) modalInputVendor.value = vendorId;
         if (modalInputKw) modalInputKw.value = systemKw;
         if (modalInputCost) modalInputCost.value = estCost;
+
+        // Modal subsidy details update
+        const modalGrossCost = document.getElementById('modalGrossCost');
+        const modalSubsidyVal = document.getElementById('modalSubsidyVal');
+        const modalNetCost = document.getElementById('modalNetCost');
+        const modalSchemeTitle = document.getElementById('modalSchemeTitle');
+        const modalDbtBadge = document.getElementById('modalDbtBadge');
+
+        const parsedGross = Number(grossCost) || 0;
+        const parsedSubsidy = Number(subsidyAmount) || 0;
+        const parsedNet = Number(estCost) || (parsedGross - parsedSubsidy);
+
+        if (modalGrossCost) modalGrossCost.textContent = '₹' + Math.round(parsedGross).toLocaleString('en-IN');
+        if (modalSubsidyVal) {
+          modalSubsidyVal.textContent = (parsedSubsidy > 0 ? '- ₹' : '₹') + Math.round(parsedSubsidy).toLocaleString('en-IN');
+        }
+        if (modalNetCost) modalNetCost.textContent = '₹' + Math.round(parsedNet).toLocaleString('en-IN');
+        if (modalSchemeTitle) modalSchemeTitle.textContent = '🇮🇳 ' + schemeName;
+        if (modalDbtBadge) {
+          modalDbtBadge.textContent = isSubsidy ? 'Direct Benefit Transfer' : 'Tax Deduction (Sec 32)';
+        }
 
         quoteModal.classList.add('open');
       });
