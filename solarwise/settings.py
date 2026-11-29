@@ -1,5 +1,4 @@
 # SolarWise project configuration settings
-# Minor Project 1 - 5th Sem
 
 import os
 from pathlib import Path
@@ -83,8 +82,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+LANGUAGE_CODE = 'en-in'
+TIME_ZONE = 'Asia/Kolkata'
 USE_I18N = True
 USE_TZ = True
 

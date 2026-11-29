@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Leave Review for {{ vendor.name }} - SolarWise{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem; max-width: 820px;">
+
+  <!-- Breadcrumbs -->
+  <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+    <a href="{% url 'home' %}" style="color: var(--text-muted);">Home</a>
+    <span>&rsaquo;</span>
+    <a href="{% url 'vendor_list' %}" style="color: var(--text-muted);">Installers</a>
+    <span>&rsaquo;</span>
+    <a href="{% url 'vendor_detail' vendor.id %}" style="color: var(--text-muted);">{{ vendor.name }}</a>
+    <span>&rsaquo;</span>
+    <span style="color: var(--color-primary); font-weight: 600;">Feedback & Review</span>
+  </div>
+
+  <!-- Header Banner -->
+  <div style="background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border: 1.5px solid #bfdbfe; border-radius: var(--radius-lg); padding: 1.75rem 2rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: #dbeafe; color: #1e40af; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 99px; margin-bottom: 0.35rem;">
+        <span>⭐</span> Customer Feedback & Rating
+      </div>
+      <h1 style="font-size: 1.75rem; color: #1e3a8a; margin-bottom: 0.25rem;">
+        Review {{ vendor.name }}
+      </h1>
+      <p style="color: #3b82f6; font-size: 0.9rem; margin: 0;">
+        Share your installation, DISCOM net-metering, and subsidy experience.
+      </p>
+    </div>
+
+    <div style="text-align: right;">
+      <span style="font-size: 0.82rem; color: var(--text-muted); display: block;">Current Rating</span>
+      <a href="{% url 'vendor_detail' vendor.id %}#reviews" style="text-decoration: none;" title="View all verified customer reviews">
+        <strong style="font-size: 1.3rem; color: #f59e0b;">★ {{ vendor.rating }}</strong>
+        <span style="font-size: 0.78rem; color: var(--text-light); display: block; text-decoration: underline;">({{ vendor.reviews_count }} verified reviews)</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Feedback Form Card -->
+  <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 2.25rem; box-shadow: var(--shadow-sm);">
+    
+    <form method="POST">
+      {% csrf_token %}
+      {% if quote %}
+        <input type="hidden" name="quote_id" value="{{ quote.id }}">
+      {% endif %}
+
+      <!-- Star Rating Selection (1 to 5 Stars) -->
+      <div style="margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-light);">
+        <label class="form-label" style="font-size: 1.05rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.4rem;">
+          {{ form.rating.label }}
+        </label>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          Select your overall rating for {{ vendor.name }} (1 to 5 stars).
+        </p>
+        {{ form.rating }}
+        {% if form.rating.errors %}
+          <span style="color: #dc2626; font-size: 0.82rem; margin-top: 0.25rem; display: block;">{{ form.rating.errors.0 }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Category-wise Sub Reviews (1 to 5 Stars) -->
+      <div style="margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-light);">
+        <h4 style="font-size: 1rem; margin-bottom: 0.35rem; color: var(--color-primary);">
+          Category-wise Sub Reviews (1 to 5 Stars)
+        </h4>
+        <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Rate specific performance aspects of this solar contractor.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem;">
+          <div>
+            <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">
+              ⚡ Workmanship Quality
+            </label>
+            {{ form.workmanship_rating }}
+            <span style="font-size: 0.75rem; color: var(--text-light); display: block; margin-top: 0.25rem;">Structure mounting & wiring</span>
+          </div>
+
+          <div>
+            <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">
+              ⏱️ Punctuality & Speed
+            </label>
+            {{ form.timeliness_rating }}
+            <span style="font-size: 0.75rem; color: var(--text-light); display: block; margin-top: 0.25rem;">Adherence to installation timeline</span>
+          </div>
+
+          <div>
+            <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">
+              🏛️ DISCOM & Subsidy Liaison
+            </label>
+            {{ form.support_rating }}
+            <span style="font-size: 0.75rem; color: var(--text-light); display: block; margin-top: 0.25rem;">Paperwork & DBT assistance</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Message Section -->
+      <div style="margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-light);">
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+          <label class="form-label" style="font-weight: 700; font-size: 1rem; color: var(--color-primary);">
+            Detailed Review & Advice for Property Owners *
+          </label>
+          {{ form.comment }}
+          <span style="font-size: 0.78rem; color: var(--text-light); display: block; margin-top: 0.35rem;">
+            Minimum 10 characters. Mention inverter performance, power output, or how well the contractor supported you during DISCOM net-metering.
+          </span>
+          {% if form.comment.errors %}
+            <span style="color: #dc2626; font-size: 0.82rem; margin-top: 0.25rem; display: block;">{{ form.comment.errors.0 }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Section 4: Customer Details & System Capacity -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+        <div>
+          <label class="form-label" style="font-weight: 600;">Your Name *</label>
+          {{ form.customer_name }}
+          {% if form.customer_name.errors %}
+            <span style="color: #dc2626; font-size: 0.82rem; margin-top: 0.25rem; display: block;">{{ form.customer_name.errors.0 }}</span>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="form-label" style="font-weight: 600;">City / District</label>
+          {{ form.customer_city }}
+        </div>
+
+        <div>
+          <label class="form-label" style="font-weight: 600;">System Size (kW)</label>
+          {{ form.system_size_kw }}
+        </div>
+      </div>
+
+      <!-- Submit Actions -->
+      <div style="display: flex; gap: 1rem; align-items: center; justify-content: flex-end;">
+        {% if quote %}
+          <a href="{% url 'quote_status' quote.id %}" class="btn btn-outline">Cancel</a>
+        {% else %}
+          <a href="{% url 'vendor_detail' vendor.id %}" class="btn btn-outline">Cancel</a>
+        {% endif %}
+        <button type="submit" class="btn btn-solar btn-lg">
+          Submit Verified Review &rarr;
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

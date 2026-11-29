@@ -41,6 +41,17 @@ class SolarCalculation(models.Model):
         default='Residential',
         verbose_name="Connection Type"
     )
+    state = models.CharField(
+        max_length=100,
+        default="Madhya Pradesh",
+        verbose_name="State"
+    )
+    district = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        verbose_name="District"
+    )
     occupants_count = models.IntegerField(
         default=4,
         verbose_name="Number of Occupants"

@@ -103,11 +103,11 @@
           <!-- Header with tier & rating -->
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
             <span class="badge-tier badge-{{ vendor.tier|lower }}">{{ vendor.tier }} Tier</span>
-            <div class="rating-stars">
+            <a href="{% url 'vendor_detail' vendor.id %}#reviews" class="rating-stars" style="text-decoration: none;" title="Read verified customer reviews">
               <span>★</span>
               <strong>{{ vendor.rating }}</strong>
               <span style="color: var(--text-light); font-size: 0.8rem;">({{ vendor.reviews_count }} verified reviews)</span>
-            </div>
+            </a>
           </div>
 
           <h3 style="font-size: 1.3rem; margin-bottom: 0.35rem;">

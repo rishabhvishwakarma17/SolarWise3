@@ -12,7 +12,7 @@
       &larr; Recalculate Sizing
     </a>
     <span style="font-size: 0.85rem; color: var(--text-light);">
-      Report ID #{{ calculation.id }} &bull; {{ calculation.created_at|date:"M d, Y - H:i" }}
+      Report ID #{{ calculation.id }} &bull; {{ calculation.created_at|date:"d M, Y &bull; h:i A" }}
     </span>
   </div>
 
@@ -286,18 +286,23 @@
 
     <div class="section-head">
       <div>
+        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+          <span style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.8rem; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 99px; display: inline-flex; align-items: center; gap: 0.4rem;">
+            📍 {% if selected_district %}{{ selected_district }}, {% endif %}{{ selected_state|default:"All Regions" }}
+          </span>
+        </div>
         <h2 style="font-size: 2rem; margin-bottom: 0.3rem;">
           {% if calculation.is_feasible %}
-            Certified Solar Installers for Your {{ calculation.recommended_capacity_kw }} kW System
+            Verified Solar Installers for Your {{ calculation.recommended_capacity_kw }} kW System
           {% else %}
-            Certified Solar Installers Directory
+            Verified Solar Installers Directory
           {% endif %}
         </h2>
         <p style="color: var(--text-muted); font-size: 1rem;">
           {% if calculation.is_feasible %}
             Compare turnkey pricing, estimated energy generation, commissioning time, and warranty terms.
           {% else %}
-            Vendor quotes are paused for this property because it does not meet the minimum engineering thresholds. Browse certified installers below for general reference.
+            Vendor quotes are paused for this property because it does not meet the minimum engineering thresholds. Browse verified installers below for general reference.
           {% endif %}
         </p>
       </div>
@@ -307,7 +312,7 @@
         <div style="display: flex; align-items: center; gap: 0.6rem;">
           <span style="font-size: 0.85rem; color: var(--text-muted);">Sort By:</span>
           <div style="display: inline-flex; background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 0.2rem;">
-            <a href="?sort=rating_desc#vendorsSection" class="btn btn-sm {% if sort_by == 'rating_desc' %}btn-solar{% else %}btn-outline{% endif %}" style="border:none;">Top Rated</a>
+            <a href="?sort=rating_desc#vendorsSection" class="btn btn-sm {% if sort_by == 'rating_desc' or sort_by == 'default' and not is_pm_official %}btn-solar{% else %}btn-outline{% endif %}" style="border:none;">Top Rated</a>
             <a href="?sort=cost_asc#vendorsSection" class="btn btn-sm {% if sort_by == 'cost_asc' %}btn-solar{% else %}btn-outline{% endif %}" style="border:none;">Lowest Cost</a>
             <a href="?sort=time_asc#vendorsSection" class="btn btn-sm {% if sort_by == 'time_asc' %}btn-solar{% else %}btn-outline{% endif %}" style="border:none;">Fastest Install</a>
           </div>
@@ -321,13 +326,14 @@
         
         <!-- Vendor Overview Column -->
         <div>
-          <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.4rem;">
-            <span class="badge-tier badge-{{ vq.tier|lower }}">{{ vq.tier }} Tier</span>
-            <div class="rating-stars">
+          <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.4rem; flex-wrap: wrap;">
+            <span class="badge-tier badge-{{ vq.tier|lower }}">{{ vq.tier|default:"Verified" }} Tier</span>
+
+            <a href="{% url 'vendor_detail' vq.vendor_id %}#reviews" class="rating-stars" style="text-decoration: none;" title="Read verified reviews">
               <span>★</span>
               <strong>{{ vq.rating }}</strong>
-              <span style="color: var(--text-light); font-size: 0.8rem;">({{ vq.reviews_count }} reviews)</span>
-            </div>
+              <span style="color: var(--text-light); font-size: 0.8rem;">({{ vq.reviews_count }} verified reviews)</span>
+            </a>
             {% if forloop.first and calculation.is_feasible %}
               <span style="background:#fef3c7; color:#92400e; font-size:0.75rem; font-weight:700; padding:0.2rem 0.5rem; border-radius:99px;">★ TOP PICK</span>
             {% endif %}
@@ -336,9 +342,21 @@
           <h3 style="font-size: 1.35rem; margin-bottom: 0.3rem;">
             <a href="{% url 'vendor_detail' vq.vendor_id %}" style="color: var(--color-primary);">{{ vq.vendor_name }}</a>
           </h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.8rem;">
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.5rem;">
             {{ vq.vendor_obj.tagline }}
           </p>
+
+          {% if vq.brands_offered %}
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+              <strong>Authorized Hardware:</strong> {{ vq.brands_offered }}
+            </div>
+          {% endif %}
+
+          {% if vq.address %}
+            <div style="font-size: 0.78rem; color: var(--text-light); margin-bottom: 0.6rem; line-height: 1.3;">
+              📍 {{ vq.address|truncatechars:120 }}
+            </div>
+          {% endif %}
 
           <!-- Badges -->
           <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">

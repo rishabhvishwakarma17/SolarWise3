@@ -58,13 +58,13 @@
           </div>
           <div class="form-group">
             <label class="form-label">Phone Number *</label>
-            <input type="tel" name="customer_phone" class="form-control" required placeholder="+1 (555) 000-0000" value="{% if user.is_authenticated and user.profile.phone %}{{ user.profile.phone }}{% endif %}">
+            <input type="tel" name="customer_phone" class="form-control" required placeholder="+91 98765 43210" pattern="^(\+91[\-\s]?)?[6789]\d{9}$" title="Enter a valid 10-digit Indian phone number starting with +91 or 6-9" value="{% if user.is_authenticated and user.profile.phone %}{{ user.profile.phone }}{% endif %}">
           </div>
         </div>
 
         <div class="form-group" style="margin-bottom:1rem;">
           <label class="form-label">Property / Rooftop Address *</label>
-          <textarea name="installation_address" rows="2" class="form-control" required placeholder="House/Building No., Street, City, ZIP Code">{% if user.is_authenticated and user.profile.address %}{{ user.profile.address }}{% endif %}</textarea>
+          <textarea name="installation_address" rows="2" class="form-control" required placeholder="House/Flat No., Street, City, PIN Code">{% if user.is_authenticated and user.profile.address %}{{ user.profile.address }}{% endif %}</textarea>
         </div>
 
         <div class="form-group" style="margin-bottom:1.5rem;">

@@ -10,7 +10,7 @@ import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'solarwise.settings')
 django.setup()
 
-from vendors.models import Vendor
+from vendors.models import Vendor, VendorReview
 from django.contrib.auth.models import User
 
 def seed_database():
@@ -30,7 +30,7 @@ def seed_database():
             "installation_days": 8,
             "city": "Bengaluru & South India",
             "state": "Karnataka",
-            "phone": "+91 (080) 435-4671",
+            "phone": "+91 98804 35467",
             "email": "install@heliossolar.in",
             "website": "https://helios-solar.example.com",
             "is_verified": True,
@@ -51,7 +51,7 @@ def seed_database():
             "installation_days": 10,
             "city": "Delhi NCR & North India",
             "state": "New Delhi",
-            "phone": "+91 (011) 682-1940",
+            "phone": "+91 98110 68219",
             "email": "info@sunpowerapex.in",
             "website": "https://sunpower-apex.example.com",
             "is_verified": True,
@@ -72,7 +72,7 @@ def seed_database():
             "installation_days": 12,
             "city": "Mumbai & Western India",
             "state": "Maharashtra",
-            "phone": "+91 (022) 591-8834",
+            "phone": "+91 98200 59188",
             "email": "support@ecovoltindia.in",
             "website": "https://ecovolt-energy.example.com",
             "is_verified": True,
@@ -93,7 +93,7 @@ def seed_database():
             "installation_days": 14,
             "city": "Hyderabad & Telangana",
             "state": "Telangana",
-            "phone": "+91 (040) 773-9021",
+            "phone": "+91 98490 77390",
             "email": "quotes@greenraysolar.in",
             "website": "https://greenray-solar.example.com",
             "is_verified": True,
@@ -114,7 +114,7 @@ def seed_database():
             "installation_days": 12,
             "city": "Pune & Western Maharashtra",
             "state": "Maharashtra",
-            "phone": "+91 (020) 843-1120",
+            "phone": "+91 98220 84311",
             "email": "contact@voltnest.in",
             "website": "https://voltnest.example.com",
             "is_verified": True,
@@ -135,7 +135,7 @@ def seed_database():
             "installation_days": 16,
             "city": "Chennai & Tamil Nadu",
             "state": "Tamil Nadu",
-            "phone": "+91 (044) 339-6500",
+            "phone": "+91 98400 33965",
             "email": "hello@solarwave.in",
             "website": "https://solarwave-tech.example.com",
             "is_verified": True,
@@ -168,6 +168,37 @@ def seed_database():
         print("  [Exists] Demo user: demouser")
 
     print(f"Vendor seeding complete! Total count: {Vendor.objects.count()}")
+
+    # Seed sample verified customer reviews
+    helios = Vendor.objects.filter(name="Helios Premier Solar").first()
+    if helios and not helios.reviews.exists():
+        VendorReview.objects.create(
+            vendor=helios,
+            customer_name="Ramesh Sundaram",
+            customer_city="Bengaluru, Karnataka",
+            rating=5.0,
+            title="Exceptional generation with Enphase microinverters!",
+            comment="Helios team installed our 4.5 kW rooftop system within 8 days as committed. BESCOM net-metering liaison was handled smoothly with zero paperwork hassle.",
+            workmanship_rating=5,
+            timeliness_rating=5,
+            support_rating=5,
+            system_size_kw=4.5,
+            is_verified_installation=True
+        )
+        VendorReview.objects.create(
+            vendor=helios,
+            customer_name="Ananya Deshmukh",
+            customer_city="Mysuru, Karnataka",
+            rating=5.0,
+            title="Highest quality Tier-1 bifacial panels",
+            comment="Very polite engineering team. The galvanized structure is rugged and survived heavy monsoon winds with no vibrations. Highly recommended.",
+            workmanship_rating=5,
+            timeliness_rating=5,
+            support_rating=5,
+            system_size_kw=3.0,
+            is_verified_installation=True
+        )
+        print("  [Created] Sample reviews for Helios Premier Solar")
 
 if __name__ == '__main__':
     seed_database()

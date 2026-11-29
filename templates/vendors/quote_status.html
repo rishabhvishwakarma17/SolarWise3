@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Installation Progress & Quote #SW-Q{{ quote.id }} - SolarWise{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem;">
+
+  <!-- Breadcrumb Navigation -->
+  <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+    <a href="{% url 'home' %}" style="color: var(--text-muted);">Home</a>
+    <span>&rsaquo;</span>
+    <a href="{% url 'user_dashboard' %}" style="color: var(--text-muted);">Dashboard</a>
+    <span>&rsaquo;</span>
+    <span style="color: var(--color-primary); font-weight: 600;">Request #SW-Q{{ quote.id }}</span>
+  </div>
+
+  <!-- Success Dispatch Alert Banner -->
+  <div style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border: 1.5px solid #a7f3d0; border-radius: var(--radius-lg); padding: 1.75rem 2rem; margin-bottom: 2.5rem; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+    <div style="display: flex; align-items: flex-start; gap: 1rem;">
+      <div style="background: #059669; color: #ffffff; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;">
+        ✓
+      </div>
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: #d1fae5; color: #065f46; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 99px; margin-bottom: 0.35rem;">
+          <span>🇮🇳</span> Solar Rooftop Installation Request Dispatched
+        </div>
+        <h1 style="font-size: 1.75rem; color: #065f46; margin-bottom: 0.25rem;">
+          Request Dispatched to {{ vendor.name }}
+        </h1>
+        <p style="color: #047857; font-size: 0.92rem; margin: 0;">
+          Inquiry Reference: <strong>#SW-Q{{ quote.id }}</strong> &bull; Submitted on {{ quote.created_at|date:"d M Y, h:i A" }}
+        </p>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+      <a href="{% url 'submit_vendor_review' vendor.id %}?quote_id={{ quote.id }}" class="btn btn-outline btn-sm" style="background:#ffffff; color:#b45309; border-color:#fde68a;">
+        <span>⭐ {% if existing_review %}Edit Review{% else %}Review Installer{% endif %}</span>
+      </a>
+      <button type="button" onclick="window.print();" class="btn btn-outline btn-sm" style="background:#ffffff;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        <span>Print Summary</span>
+      </button>
+      <a href="{% url 'user_dashboard' %}" class="btn btn-solar btn-sm">
+        <span>Go to Dashboard &rarr;</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Two-Column Status & Timeline Grid -->
+  <div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 2rem; align-items: start;">
+
+    <!-- Left Column: Installation Milestones & Live Status Tracker -->
+    <div>
+      <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+          <div>
+            <h2 style="font-size: 1.35rem; margin-bottom: 0.2rem;">Live Installation Progress</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
+              Track physical rooftop inspection, DISCOM net-metering approvals, and plant commissioning.
+            </p>
+          </div>
+          <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.8rem; border-radius: 99px;">
+            Current Status: {{ quote.get_status_display }}
+          </span>
+        </div>
+
+        <!-- Visual Progress Bar -->
+        <div style="margin-bottom: 2rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.4rem;">
+            <span>Project Completion</span>
+            <span>{{ progress_pct }}%</span>
+          </div>
+          <div style="background: #f1f5f9; height: 10px; border-radius: 99px; overflow: hidden;">
+            <div style="background: linear-gradient(90deg, #10b981, #0284c7); height: 100%; width: {{ progress_pct }}%; border-radius: 99px; transition: width 0.6s ease;"></div>
+          </div>
+        </div>
+
+        <!-- 5-Stage Step-by-Step Installation Timeline -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem; position: relative;">
+          {% for step in timeline_steps %}
+            <div style="display: flex; gap: 1.25rem; align-items: flex-start; position: relative;">
+              
+              <!-- Milestone Icon / Indicator Circle -->
+              <div style="display: flex; flex-direction: column; align-items: center; z-index: 2;">
+                {% if step.state == 'completed' %}
+                  <div style="width: 38px; height: 38px; border-radius: 50%; background: #059669; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: bold; box-shadow: 0 2px 4px rgba(5,150,105,0.25);">
+                    ✓
+                  </div>
+                {% elif step.state == 'current' %}
+                  <div style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 0 0 0 4px #dbeafe; animation: pulse 2s infinite;">
+                    {{ step.icon }}
+                  </div>
+                {% else %}
+                  <div style="width: 38px; height: 38px; border-radius: 50%; background: #f1f5f9; border: 2px solid #cbd5e1; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 600;">
+                    {{ step.step_number }}
+                  </div>
+                {% endif %}
+
+                {% if not forloop.last %}
+                  <div style="width: 2px; height: calc(100% + 1.5rem); background: {% if step.state == 'completed' %}#10b981{% else %}#e2e8f0{% endif %}; margin-top: 4px;"></div>
+                {% endif %}
+              </div>
+
+              <!-- Step Content Box -->
+              <div style="flex: 1; background: {% if step.state == 'current' %}#f8fafc{% else %}transparent{% endif %}; border: 1px solid {% if step.state == 'current' %}#cbd5e1{% else %}transparent{% endif %}; border-radius: var(--radius-md); padding: {% if step.state == 'current' %}1rem 1.25rem{% else %}0.25rem 0{% endif %};">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.3rem;">
+                  <h3 style="font-size: 1.05rem; font-weight: 700; color: {% if step.state == 'completed' %}#065f46{% elif step.state == 'current' %}#1e3a8a{% else %}#475569{% endif %}; margin: 0;">
+                    Stage {{ step.step_number }}: {{ step.title }}
+                  </h3>
+                  
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">
+                      Est. Timeline: {{ step.eta }}
+                    </span>
+                    <span style="font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 4px; 
+                      {% if step.state == 'completed' %}background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+                      {% elif step.state == 'current' %}background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+                      {% else %}background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0;{% endif %}">
+                      {{ step.badge_text }}
+                    </span>
+                  </div>
+                </div>
+
+                <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin: 0;">
+                  {{ step.description }}
+                </p>
+              </div>
+
+            </div>
+          {% endfor %}
+        </div>
+
+      </div>
+
+      <!-- Advisory Box: What Happens Next -->
+      <div style="background: #ffffff; border: 1px solid #fed7aa; border-left: 4px solid #f97316; border-radius: var(--radius-md); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-sm);">
+        <h4 style="color: #9a3412; font-size: 0.98rem; font-weight: 700; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>📞</span> What Happens Next?
+        </h4>
+        <p style="font-size: 0.88rem; color: #7c2d12; line-height: 1.5; margin-bottom: 0.5rem;">
+          A solar engineering technician from <strong>{{ vendor.name }}</strong> will contact you at <strong>{{ quote.customer_phone }}</strong> within 24 to 48 hours to schedule your rooftop feasibility inspection.
+        </p>
+        <span style="font-size: 0.8rem; color: #9a3412;">
+          📍 Installation property: <strong>{{ quote.installation_address }}</strong>
+        </span>
+      </div>
+
+      <!-- Customer Feedback & Rating -->
+      {% if existing_review %}
+        <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-top: 1.25rem; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <span style="color: #16a34a; font-size: 1.1rem; font-weight: bold;">✓</span>
+              <strong style="color: #166534; font-size: 0.95rem;">Your Feedback is Published</strong>
+            </div>
+            <span style="color: #f59e0b; font-weight: 700; font-size: 0.9rem;">★ {{ existing_review.rating|floatformat:0 }}</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #14532d; margin: 0 0 0.5rem 0;">
+            "{{ existing_review.comment|truncatewords:20 }}"
+          </p>
+          <a href="{% url 'vendor_detail' vendor.id %}#reviews" style="font-size: 0.8rem; color: #15803d; font-weight: 600; text-decoration: underline;">
+            View Public Review on {{ vendor.name }} Profile &rarr;
+          </a>
+        </div>
+      {% else %}
+        <div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1.5px solid #fde68a; border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-top: 1.25rem; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 240px;">
+              <h4 style="color: #92400e; font-size: 1.05rem; margin-bottom: 0.35rem;">
+                Submit Vendor Rating & Installation Feedback
+              </h4>
+              <p style="font-size: 0.85rem; color: #b45309; line-height: 1.45; margin: 0;">
+                Share your rooftop solar installation experience with {{ vendor.name }} to help fellow property owners make informed decisions.
+              </p>
+            </div>
+            <a href="{% url 'submit_vendor_review' vendor.id %}?quote_id={{ quote.id }}" class="btn btn-solar btn-sm" style="align-self: center; white-space: nowrap;">
+              Write Review &rarr;
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Column: Contractor Info & Financial Quote Summary -->
+    <div>
+
+      <!-- Contractor Card -->
+      <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+          <div>
+            <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 0.2rem;">
+              Assigned Contractor
+            </span>
+            <h3 style="font-size: 1.25rem; margin: 0; color: var(--color-primary);">
+              {{ vendor.name }}
+            </h3>
+          </div>
+          <span class="badge-tier badge-{{ vendor.tier|lower }}">{{ vendor.tier }} Tier</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem; font-size: 0.88rem;">
+          <span style="color: #f59e0b; font-weight: 700;">★ {{ vendor.rating }}</span>
+          <span style="color: var(--text-muted);">({{ vendor.reviews_count }} verified reviews)</span>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-light); padding-top: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+          {% if vendor.phone %}
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span>📞</span>
+              <strong>{{ vendor.formatted_phone }}</strong>
+            </div>
+          {% endif %}
+          {% if vendor.email %}
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span>✉️</span>
+              <span>{{ vendor.email }}</span>
+            </div>
+          {% endif %}
+          {% if vendor.address %}
+            <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
+              <span>📍</span>
+              <span>{{ vendor.address }}</span>
+            </div>
+          {% endif %}
+          {% if vendor.brands_offered %}
+            <div style="display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 0.25rem;">
+              <span>⚡</span>
+              <span><strong>Hardware:</strong> {{ vendor.brands_offered }}</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Financial Quote & Subsidy Breakdown -->
+      <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;">
+        <h4 style="font-size: 1.1rem; margin-bottom: 1rem;">Quotation & Incentive Summary</h4>
+        
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+            <span style="color: var(--text-muted);">Proposed Capacity:</span>
+            <strong>{{ quote.system_size_kw }} kW</strong>
+          </div>
+          
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+            <span style="color: var(--text-muted);">Turnkey Gross Cost:</span>
+            <strong>₹{{ quote.estimated_total_cost|floatformat:0 }}</strong>
+          </div>
+
+          {% if subsidy_info.is_cash_subsidy %}
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; color: #059669;">
+              <span>PM Surya Ghar DBT Subsidy:</span>
+              <strong>- ₹{{ subsidy_info.subsidy_amount|floatformat:0 }}</strong>
+            </div>
+          {% else %}
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; color: #0284c7;">
+              <span>Year-1 Sec 32 Tax Write-off:</span>
+              <strong>- ₹{{ subsidy_info.tax_benefit_amount|floatformat:0 }}</strong>
+            </div>
+          {% endif %}
+
+          <div style="display: flex; justify-content: space-between; padding-top: 0.25rem; font-size: 1.1rem;">
+            <span style="font-weight: 700;">Net Investment:</span>
+            <strong style="color: #059669;">₹{{ subsidy_info.net_effective_cost|floatformat:0 }}</strong>
+          </div>
+        </div>
+
+        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-light); font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;">
+          💡 Includes 25-year panel performance warranty, smart bi-directional net-metering synchronization, and DISCOM liaison support.
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <a href="{% url 'user_dashboard' %}" class="btn btn-outline" style="text-align: center;">
+          View All Saved Inquiries in Dashboard
+        </a>
+        <a href="{% url 'vendor_list' %}" class="btn btn-outline" style="text-align: center;">
+          Browse Other Registered Installers
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

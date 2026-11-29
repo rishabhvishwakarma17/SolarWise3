@@ -1,4 +1,4 @@
-# SolarWise: Core Application Dependencies
+﻿# SolarWise: Core Application Dependencies
 # Compatible with Python 3.10+ on Windows, macOS, and Linux
 
 # Django Web Framework

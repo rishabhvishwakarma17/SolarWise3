@@ -1,8 +1,25 @@
 from django import forms
 from .models import SolarCalculation
+from .india_locations import STATE_CHOICES, INDIA_STATES_AND_DISTRICTS
 
 # User input form - manual energy aur rooftop details fill karne ke liye
 class SolarCalculationForm(forms.ModelForm):
+    state = forms.ChoiceField(
+        choices=STATE_CHOICES,
+        widget=forms.Select(attrs={
+            'class': 'form-select form-input-lg',
+            'id': 'id_state'
+        }),
+        required=True
+    )
+    district = forms.CharField(
+        widget=forms.Select(attrs={
+            'class': 'form-select form-input-lg',
+            'id': 'id_district',
+            'disabled': 'disabled'
+        }, choices=[('', '-- Select State First --')]),
+        required=False
+    )
     connection_type = forms.ChoiceField(
         choices=[
             ('', '-- Select Connection Type --'),
@@ -18,9 +35,25 @@ class SolarCalculationForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Check karein agar state selected hai ya form bound hai
+        has_state = False
+        if self.is_bound and self.data.get('state'):
+            has_state = True
+        elif not self.is_bound and self.initial.get('state'):
+            has_state = True
+
+        if has_state:
+            self.fields['district'].widget.attrs.pop('disabled', None)
+        else:
+            self.fields['district'].widget.attrs['disabled'] = 'disabled'
+
         # Defaults remove kiye taaki form load hone par inputs blank dikhein (placeholder ke sath)
         if not self.is_bound:
             initial = kwargs.get('initial') or {}
+            if 'state' not in initial:
+                self.fields['state'].initial = ''
+            if 'district' not in initial:
+                self.fields['district'].initial = ''
             if 'sunlight_hours' not in initial:
                 self.fields['sunlight_hours'].initial = None
             if 'occupants_count' not in initial:
@@ -31,6 +64,8 @@ class SolarCalculationForm(forms.ModelForm):
                 self.fields['connection_type'].initial = ''
 
         # Saare energy aur rooftop fields mandatory / required banaye
+        self.fields['state'].required = True
+        self.fields['district'].required = False
         self.fields['monthly_bill_amount'].required = True
         self.fields['monthly_consumption_kwh'].required = True
         self.fields['roof_area_sqft'].required = True
@@ -42,6 +77,8 @@ class SolarCalculationForm(forms.ModelForm):
     class Meta:
         model = SolarCalculation
         fields = [
+            'state',
+            'district',
             'monthly_bill_amount',
             'monthly_consumption_kwh',
             'roof_area_sqft',

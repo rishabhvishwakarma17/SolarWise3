@@ -1,4 +1,5 @@
 # Views for solar calculator, home page, bill parsing and results
+import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
@@ -7,6 +8,7 @@ from .models import SolarCalculation
 from .forms import SolarCalculationForm, BillUploadForm
 from .ml_service import predict_solar_system
 from .bill_parser import parse_electricity_bill
+from .india_locations import INDIA_STATES_AND_DISTRICTS
 from vendors.models import Vendor
 from vendors.forms import QuoteRequestForm
 
@@ -43,6 +45,10 @@ def solar_calculator_view(request):
             conn_type = form.cleaned_data['connection_type']
             occupants = form.cleaned_data.get('occupants_count') or 4
             heavy_apps = form.cleaned_data.get('heavy_appliances_count') or 0
+            
+            # State aur district location explicitly set kar rahe hain
+            calc_instance.state = form.cleaned_data.get('state') or 'Madhya Pradesh'
+            calc_instance.district = form.cleaned_data.get('district') or ''
             
             # Model prediction aur solar calculation ka logic call kiya
             ml_results = predict_solar_system(
@@ -93,13 +99,18 @@ def solar_calculator_view(request):
                 initial_data['roof_area_sqft'] = float(request.GET['roof'])
             except ValueError:
                 pass
+        if 'state' in request.GET:
+            initial_data['state'] = request.GET['state']
+        if 'district' in request.GET:
+            initial_data['district'] = request.GET['district']
                 
         form = SolarCalculationForm(initial=initial_data)
 
     upload_form = BillUploadForm()
     return render(request, 'calculator/estimate.html', {
         'form': form,
-        'upload_form': upload_form
+        'upload_form': upload_form,
+        'state_districts_json': json.dumps(INDIA_STATES_AND_DISTRICTS)
     })
 
 
@@ -120,14 +131,43 @@ def parse_bill_ajax_view(request):
 def calculation_result_view(request, calculation_id):
     calculation = get_object_or_404(SolarCalculation, id=calculation_id)
     
-    # Active verified vendors fetch kiye
-    all_vendors = Vendor.objects.filter(is_verified=True)
+    # State aur district ke basis pe vendors fetch karenge
+    calc_state = (calculation.state or 'Madhya Pradesh').strip()
+    calc_district = (calculation.district or '').strip()
+
+    # Agar Madhya Pradesh aur valid district select kiya hai, toh real PM Surya Ghar vendors query karenge
+    is_pm_official = False
+    vendor_records = []
+    
+    if calc_state.lower() == 'madhya pradesh' and calc_district:
+        # Match for MP district (case-insensitive)
+        district_vendors = Vendor.objects.filter(
+            state__iexact='Madhya Pradesh',
+            district__iexact=calc_district,
+            source_mode='official_pm_surya_ghar',
+            is_verified=True
+        ).order_by('-installation_count')
+        
+        if district_vendors.exists():
+            vendor_records = list(district_vendors)
+            is_pm_official = True
+
+    # Fallback to general mock vendors if not MP or district has no specific official records
+    if not vendor_records:
+        vendor_records = list(Vendor.objects.filter(
+            source_mode='general_mock',
+            is_verified=True
+        ).order_by('-rating'))
+        
+        # Agar general mock vendors bhi empty hon toh koi bhi verified vendors
+        if not vendor_records:
+            vendor_records = list(Vendor.objects.filter(is_verified=True).order_by('-rating')[:6])
     
     from vendors.subsidy_service import calculate_government_incentive
     
     # Har vendor ka customized pricing, generation aur govt subsidy calculate kar rahe hain
     vendor_quotes = []
-    for vendor in all_vendors:
+    for vendor in vendor_records:
         quote = vendor.calculate_custom_quote(
             capacity_kw=calculation.recommended_capacity_kw,
             sunlight_hours=calculation.sunlight_hours,
@@ -145,14 +185,21 @@ def calculation_result_view(request, calculation_id):
         connection_type=calculation.connection_type
     )
         
-    # Vendor cards sort karne ka logic (rating, cost, ya speed ke basis pe)
-    sort_by = request.GET.get('sort', 'rating_desc')
+    # Vendor cards sort karne ka logic (rating, cost, speed, ya verified installation volume)
+    sort_by = request.GET.get('sort', 'default')
     if sort_by == 'cost_asc':
         vendor_quotes.sort(key=lambda x: x['total_cost'])
     elif sort_by == 'time_asc':
         vendor_quotes.sort(key=lambda x: x['installation_time_days'])
-    else: # Default: highest rating first
+    elif sort_by == 'rating_desc':
         vendor_quotes.sort(key=lambda x: x['rating'], reverse=True)
+    elif sort_by == 'installs_desc':
+        vendor_quotes.sort(key=lambda x: x.get('installation_count', 0), reverse=True)
+    else: # Default
+        if is_pm_official:
+            vendor_quotes.sort(key=lambda x: x.get('installation_count', 0), reverse=True)
+        else:
+            vendor_quotes.sort(key=lambda x: x['rating'], reverse=True)
         
     # Agar user logged in hai toh quote request modal me name/email pehle se bhar denge
     initial_quote_data = {
@@ -173,6 +220,9 @@ def calculation_result_view(request, calculation_id):
         'vendor_quotes': vendor_quotes,
         'govt_incentive_info': govt_incentive_info,
         'quote_form': quote_form,
-        'sort_by': sort_by
+        'sort_by': sort_by,
+        'is_pm_official': is_pm_official,
+        'selected_state': calc_state,
+        'selected_district': calc_district,
     }
     return render(request, 'calculator/result.html', context)

@@ -40,7 +40,7 @@
             <line x1="3" y1="9" x2="21" y2="9"></line>
             <line x1="9" y1="21" x2="9" y2="9"></line>
           </svg>
-          <span>2. Energy & Rooftop Details</span>
+          <span>2. Enter Details Manually</span>
         </button>
       </div>
 
@@ -106,14 +106,38 @@
         <form method="POST" action="{% url 'solar_estimate' %}" enctype="multipart/form-data" id="solarCalcForm">
           {% csrf_token %}
 
-          <div style="margin-bottom: 1.75rem;">
-            <h3 style="font-size: 1.25rem; margin-bottom: 0.35rem;">Building Consumption & Rooftop Parameters</h3>
+          <div style="margin-bottom: 1.5rem;">
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.35rem;">Property & Solar Consumption Specifications</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem;">
-              Fill in your electricity metrics. All values feed directly into our trained Machine Learning sizing model.
+              Select your state and district, then enter your electricity and rooftop details below to calculate your system capacity and view available installer quotes.
             </p>
           </div>
 
           <div class="form-grid">
+            <!-- State Selection -->
+            <div class="form-group">
+              <label class="form-label" for="id_state">
+                <span>State / Union Territory *</span>
+                <span class="form-hint">Select your state first</span>
+              </label>
+              {{ form.state }}
+              {% if form.state.errors %}
+                <span style="color:#dc2626; font-size:0.8rem;">{{ form.state.errors.0 }}</span>
+              {% endif %}
+            </div>
+
+            <!-- District Selection (Enabled only after state is selected) -->
+            <div class="form-group">
+              <label class="form-label" for="id_district">
+                <span id="districtLabel">District / Region</span>
+                <span class="form-hint" id="districtHint">Select state first</span>
+              </label>
+              {{ form.district }}
+              {% if form.district.errors %}
+                <span style="color:#dc2626; font-size:0.8rem;">{{ form.district.errors.0 }}</span>
+              {% endif %}
+            </div>
+
             <!-- Monthly Bill Amount -->
             <div class="form-group">
               <label class="form-label" for="id_monthly_bill_amount">
@@ -258,4 +282,74 @@
 
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('solarCalcForm');
+  const stateSelect = document.getElementById('id_state');
+  const districtSelect = document.getElementById('id_district');
+  const districtHint = document.getElementById('districtHint');
+
+  if (!stateSelect || !districtSelect) return;
+
+  // Authoritative all-India states and districts mapping passed from backend
+  let stateDistricts = {};
+  try {
+    stateDistricts = JSON.parse('{{ state_districts_json|escapejs }}');
+  } catch (err) {
+    console.error('Failed to parse state districts data', err);
+    stateDistricts = {};
+  }
+
+  function updateDistrictOptions() {
+    const selectedState = stateSelect.value;
+    const currentDistrict = districtSelect.value;
+
+    if (!selectedState) {
+      // Jab tak state select nahi hoti, district disabled rahegi
+      districtSelect.innerHTML = '<option value="">-- Select State First --</option>';
+      districtSelect.disabled = true;
+      if (districtHint) districtHint.textContent = 'Select state first';
+      return;
+    }
+
+    // State select hone par district dropdown enable karenge
+    districtSelect.disabled = false;
+    if (districtHint) districtHint.textContent = 'Select your local district';
+
+    const districts = stateDistricts[selectedState] || [];
+    districtSelect.innerHTML = '';
+
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = '-- Select District --';
+    districtSelect.appendChild(defaultOpt);
+
+    districts.forEach(dist => {
+      const opt = document.createElement('option');
+      opt.value = dist;
+      opt.textContent = dist;
+      if (dist === currentDistrict) {
+        opt.selected = true;
+      }
+      districtSelect.appendChild(opt);
+    });
+  }
+
+  // State selection change hone par update karein
+  stateSelect.addEventListener('change', updateDistrictOptions);
+
+  // Initial page load check
+  updateDistrictOptions();
+
+  // Form submit karte waqt ensure karein disabled state block na kare
+  if (form) {
+    form.addEventListener('submit', function() {
+      districtSelect.disabled = false;
+    });
+  }
+});
+</script>
 {% endblock %}

@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from calculator.models import SolarCalculation
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 # Solar vendor profile model (installer company information and metrics)
 class Vendor(models.Model):
@@ -33,12 +34,29 @@ class Vendor(models.Model):
         help_text="Average days from site survey to commissioned system."
     )
     
-    # Contact details
+    # Contact details & location
     city = models.CharField(max_length=100, default="Metropolitan Area")
-    state = models.CharField(max_length=100, default="National")
-    phone = models.CharField(max_length=30, default="+1 (800) 555-SOLAR")
+    district = models.CharField(max_length=100, blank=True, default="", verbose_name="District", db_index=True)
+    state = models.CharField(max_length=100, default="National", verbose_name="State", db_index=True)
+    phone = models.CharField(max_length=50, default="+91 9876543210")
     email = models.EmailField(default="contact@solarvendor.com")
     website = models.URLField(blank=True, default="https://example.com")
+    address = models.TextField(blank=True, default="", verbose_name="Registered Office / Service Address")
+
+    # PM Surya Ghar & installation volume metrics
+    vendor_registration_id = models.CharField(max_length=100, blank=True, default="", verbose_name="Official Vendor ID")
+    installation_count = models.IntegerField(default=0, verbose_name="Verified Installations Count")
+    installed_capacity_kw = models.FloatField(default=0.0, verbose_name="Total Installed Capacity (kW)")
+    brands_offered = models.CharField(max_length=255, blank=True, default="", verbose_name="Authorized Brands / Hardware")
+    source_mode = models.CharField(
+        max_length=50, 
+        default="general_mock",
+        choices=[
+            ('official_pm_surya_ghar', 'PM Surya Ghar Registered Vendor'),
+            ('general_mock', 'General Partner Installer')
+        ],
+        verbose_name="Data Source Mode"
+    )
     
     # Badges aur details
     is_verified = models.BooleanField(default=True, verbose_name="Verified Solar Installer")
@@ -64,6 +82,31 @@ class Vendor(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.rating}★ | ₹{self.base_cost_per_kw:,.0f}/kW)"
+
+    @property
+    def formatted_phone(self):
+        import re
+        raw = (self.phone or "").strip()
+        if not raw:
+            return ""
+        cleaned = re.sub(r'[\s\-\(\)\.]', '', raw)
+        
+        if cleaned.startswith('1800'):
+            digits = re.sub(r'\D', '', cleaned)
+            if len(digits) >= 10:
+                return f"{digits[:4]}-{digits[4:7]}-{digits[7:11]}"
+            return raw
+
+        digits = re.sub(r'\D', '', cleaned)
+        if digits.startswith('91') and len(digits) == 12:
+            digits = digits[2:]
+        elif digits.startswith('0') and len(digits) == 11:
+            digits = digits[1:]
+        
+        if len(digits) == 10:
+            return f"+91 {digits[:5]} {digits[5:]}"
+            
+        return raw
 
     def get_badge_list(self):
         # Template me badge tags iterate karne ke liye helper
@@ -107,10 +150,57 @@ class Vendor(models.Model):
             'annual_savings': annual_savings,
             'payback_years': payback_years,
             'badges': self.get_badge_list(),
+            'district': self.district,
+            'state': self.state,
+            'address': self.address,
+            'installation_count': self.installation_count,
+            'installed_capacity_kw': self.installed_capacity_kw,
+            'brands_offered': self.brands_offered,
+            'source_mode': self.source_mode,
+            'is_official_pm_vendor': (self.source_mode == 'official_pm_surya_ghar'),
             'subsidy_amount': gov_incentive['subsidy_amount'],
             'net_effective_cost': gov_incentive['net_effective_cost'],
             'gov_incentive': gov_incentive
         }
+
+    def update_rating_metrics(self):
+        """
+        Dynamically recalculates vendor average rating and verified review count
+        whenever a customer submits or updates a review.
+        """
+        from django.db.models import Avg
+        stats = self.reviews.aggregate(avg_rating=Avg('rating'))
+        avg = stats['avg_rating']
+        if avg is not None:
+            self.rating = round(avg, 2)
+            self.reviews_count = self.reviews.count()
+            self.save(update_fields=['rating', 'reviews_count'])
+
+    def get_rating_breakdown(self):
+        """
+        Returns percentage breakdown for 5, 4, 3, 2, 1 star reviews for display.
+        """
+        total = self.reviews.count()
+        if total == 0:
+            return {
+                5: {'count': 3, 'percent': 75.0},
+                4: {'count': 1, 'percent': 25.0},
+                3: {'count': 0, 'percent': 0.0},
+                2: {'count': 0, 'percent': 0.0},
+                1: {'count': 0, 'percent': 0.0},
+            }
+        breakdown = {}
+        for star in range(5, 0, -1):
+            # Include decimal ratings in ranges (e.g. 4.5-5.0 as 5-star)
+            if star == 5:
+                count = self.reviews.filter(rating__gte=4.5).count()
+            elif star == 1:
+                count = self.reviews.filter(rating__lt=1.5).count()
+            else:
+                count = self.reviews.filter(rating__gte=star - 0.5, rating__lt=star + 0.5).count()
+            percent = round((count / total) * 100, 1)
+            breakdown[star] = {'count': count, 'percent': percent}
+        return breakdown
 
 
 # Quote / site survey inquiry request model
@@ -119,7 +209,9 @@ class QuoteRequest(models.Model):
         ('Pending', 'Inquiry Received'),
         ('Reviewing', 'Vendor Reviewing'),
         ('Survey_Scheduled', 'Site Survey Scheduled'),
-        ('Completed', 'Quote Finalized'),
+        ('Work_In_Progress', 'Installation in Progress'),
+        ('Net_Metering', 'DISCOM Net-Metering'),
+        ('Completed', 'Commissioned & Online'),
     ]
 
     vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE, related_name='quote_requests')
@@ -138,10 +230,112 @@ class QuoteRequest(models.Model):
     notes = models.TextField(blank=True, verbose_name="Additional Requirements or Notes")
     
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='Pending')
+    installation_stage = models.IntegerField(default=1, verbose_name="Installation Progress Stage (1-5)")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ['-created_at']
 
     def __str__(self):
         return f"Quote #{self.id} for {self.customer_name} -> {self.vendor.name} ({self.system_size_kw} kW)"
+
+    def get_timeline_steps(self):
+        """
+        Returns structured 5-step lifecycle stages for rooftop solar in India:
+        Step 1: Inquiry Submission & Technical Review
+        Step 2: Technical Site Survey & Shadow Analysis
+        Step 3: DISCOM Approval & Net-Metering Sanction
+        Step 4: Procurement & Physical Mounting / Wiring
+        Step 5: DISCOM Net-Meter Synchronization & Subsidy Disbursement
+        """
+        current_step = self.installation_stage or 1
+        
+        steps = [
+            {
+                'step_number': 1,
+                'title': 'Inquiry & Technical Review',
+                'description': f'Quote request received by {self.vendor.name}. Technical team is analyzing rooftop area and electrical parameters.',
+                'eta': 'Day 1 - 2',
+                'icon': '📝'
+            },
+            {
+                'step_number': 2,
+                'title': 'Site Survey & Feasibility Test',
+                'description': f'A certified technician will visit {self.installation_address} to inspect shadow-free roof area, tilt angle, and load capacity.',
+                'eta': 'Day 3 - 5',
+                'icon': '📐'
+            },
+            {
+                'step_number': 3,
+                'title': 'DISCOM Net-Metering Application',
+                'description': 'Submission of grid-interconnection feasibility application and structural approval to the local electricity distribution board.',
+                'eta': 'Day 6 - 10',
+                'icon': '🏛️'
+            },
+            {
+                'step_number': 4,
+                'title': 'Hardware Mounting & Installation',
+                'description': 'Mounting Tier-1 solar modules, galvanized structure, smart inverter, earthing pits, and AC/DC protection units.',
+                'eta': f'Day 11 - {self.vendor.installation_days or 14}',
+                'icon': '⚡'
+            },
+            {
+                'step_number': 5,
+                'title': 'Net-Meter Synchronization & Subsidy Trigger',
+                'description': 'DISCOM inspects the plant, installs bi-directional net meter, synchronizes with the grid, and initiates DBT subsidy.',
+                'eta': 'Day 15 - 20',
+                'icon': '✅'
+            }
+        ]
+
+        for step in steps:
+            num = step['step_number']
+            if num < current_step:
+                step['state'] = 'completed'
+                step['badge_text'] = 'Completed'
+            elif num == current_step:
+                step['state'] = 'current'
+                step['badge_text'] = 'In Progress'
+            else:
+                step['state'] = 'upcoming'
+                step['badge_text'] = 'Upcoming'
+
+        return steps
+
+
+# Customer feedback and verified review model for solar vendors
+class VendorReview(models.Model):
+    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='vendor_reviews')
+    quote_request = models.ForeignKey(QuoteRequest, on_delete=models.SET_NULL, null=True, blank=True, related_name='review')
+    
+    customer_name = models.CharField(max_length=150, verbose_name="Customer Name")
+    customer_city = models.CharField(max_length=100, blank=True, default="", verbose_name="City / District")
+    rating = models.FloatField(
+        validators=[MinValueValidator(1.0), MaxValueValidator(5.0)],
+        verbose_name="Overall Rating (1.0 to 5.0)"
+    )
+    title = models.CharField(max_length=180, blank=True, default="", verbose_name="Review Headline")
+    comment = models.TextField(verbose_name="Detailed Feedback / Review")
+    
+    # Aspect-specific ratings (1 to 5)
+    workmanship_rating = models.IntegerField(default=5, validators=[MinValueValidator(1), MaxValueValidator(5)], verbose_name="Workmanship & Hardware Quality")
+    timeliness_rating = models.IntegerField(default=5, validators=[MinValueValidator(1), MaxValueValidator(5)], verbose_name="Punctuality & Timeline")
+    support_rating = models.IntegerField(default=5, validators=[MinValueValidator(1), MaxValueValidator(5)], verbose_name="Net-Metering & Paperwork Assistance")
+    
+    system_size_kw = models.FloatField(default=3.0, verbose_name="Installed Capacity (kW)")
+    is_verified_installation = models.BooleanField(default=True, verbose_name="Verified Installation Customer")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.customer_name}'s {self.rating}★ Review for {self.vendor.name}"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Recalculate average rating and review count on vendor profile
+        self.vendor.update_rating_metrics()
+

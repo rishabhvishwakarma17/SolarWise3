@@ -19,11 +19,11 @@
         
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
           <span class="badge-tier badge-{{ vendor.tier|lower }}">{{ vendor.tier }} Tier Partner</span>
-          <div class="rating-stars">
+          <a href="#reviews" class="rating-stars" style="text-decoration: none;">
             <span>★</span>
             <strong style="font-size: 1.1rem;">{{ vendor.rating }}</strong>
             <span style="color: var(--text-light); font-size: 0.85rem;">({{ vendor.reviews_count }} verified reviews)</span>
-          </div>
+          </a>
         </div>
 
         <h1 style="font-size: 2.3rem; margin-bottom: 0.4rem;">{{ vendor.name }}</h1>
@@ -116,6 +116,122 @@
           </table>
         </div>
       </div>
+
+      <!-- Customer Reviews & Feedback Section -->
+      <div id="reviews" style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm); margin-top: 2rem;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-light); padding-bottom: 1.25rem;">
+          <div>
+            <h3 style="font-size: 1.35rem; margin-bottom: 0.2rem;">Verified Customer Reviews</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
+              Real feedback from rooftop solar owners on installation quality, speed, and subsidy approval.
+            </p>
+          </div>
+          <a href="{% url 'submit_vendor_review' vendor.id %}" class="btn btn-solar btn-sm">
+            ⭐ Write a Review
+          </a>
+        </div>
+
+        <!-- Rating Summary & Breakdown Bars -->
+        <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem; background: var(--bg-main); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem; align-items: center;">
+          <div style="text-align: center; border-right: 1px solid var(--border-light); padding-right: 1.5rem;">
+            <div style="font-size: 3rem; font-weight: 800; color: #1e3a8a; line-height: 1;">
+              {{ vendor.rating }}
+            </div>
+            <div style="color: #f59e0b; font-size: 1.2rem; margin: 0.4rem 0 0.2rem 0;">
+              ★★★★★
+            </div>
+            <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">
+              Based on {{ vendor.reviews_count }} verified reviews
+            </span>
+            <div style="display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.5rem; background: #ecfdf5; color: #065f46; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 99px;">
+              <span>✓</span> 100% Verified Installations
+            </div>
+          </div>
+
+          <!-- Star Distribution Breakdown -->
+          <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+            {% for star, data in rating_breakdown.items %}
+              <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.82rem;">
+                <span style="width: 45px; color: var(--text-muted); font-weight: 600;">{{ star }} ★</span>
+                <div style="flex: 1; background: #e2e8f0; height: 8px; border-radius: 99px; overflow: hidden;">
+                  <div style="background: #f59e0b; height: 100%; width: {{ data.percent }}%; border-radius: 99px;"></div>
+                </div>
+                <span style="width: 45px; text-align: right; color: var(--text-light); font-size: 0.78rem;">
+                  {{ data.percent }}%
+                </span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Reviews Feed List -->
+        {% if reviews %}
+          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% for rev in reviews %}
+              <div style="border-bottom: 1px solid var(--border-light); padding-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+                  <div>
+                    <strong style="font-size: 0.95rem; color: var(--color-primary);">
+                      {{ rev.customer_name }}
+                    </strong>
+                    {% if rev.customer_city %}
+                      <span style="color: var(--text-muted); font-size: 0.82rem;"> &bull; {{ rev.customer_city }}</span>
+                    {% endif %}
+                    <span style="display: block; font-size: 0.75rem; color: var(--text-light); margin-top: 0.1rem;">
+                      {{ rev.created_at|date:"d M, Y"|default:rev.created_at }}
+                    </span>
+                  </div>
+
+                  <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span style="background: #fef3c7; color: #b45309; font-weight: 700; font-size: 0.82rem; padding: 0.2rem 0.55rem; border-radius: 6px; border: 1px solid #fde68a;">
+                      ★ {{ rev.rating|floatformat:0 }}
+                    </span>
+                    {% if rev.is_verified_installation %}
+                      <span style="background: #ecfdf5; color: #047857; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 99px;">
+                        ✓ Verified {% if rev.system_size_kw %}{{ rev.system_size_kw }} kW{% endif %} Plant
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                {% if rev.title %}
+                  <h4 style="font-size: 0.98rem; margin: 0.4rem 0 0.35rem 0; color: #1e293b;">
+                    {{ rev.title }}
+                  </h4>
+                {% endif %}
+
+                <p style="color: var(--text-main); font-size: 0.9rem; line-height: 1.6; margin: 0 0 0.75rem 0;">
+                  {{ rev.comment }}
+                </p>
+
+                <!-- Category Sub-Review Score Tags -->
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.75rem;">
+                  <span style="background: #f1f5f9; color: #475569; padding: 0.2rem 0.5rem; border-radius: 4px;">
+                    ⚡ Workmanship: <strong>{{ rev.workmanship_rating }}/5</strong>
+                  </span>
+                  <span style="background: #f1f5f9; color: #475569; padding: 0.2rem 0.5rem; border-radius: 4px;">
+                    ⏱️ Timeliness: <strong>{{ rev.timeliness_rating }}/5</strong>
+                  </span>
+                  <span style="background: #f1f5f9; color: #475569; padding: 0.2rem 0.5rem; border-radius: 4px;">
+                    🏛️ Net-Metering Liaison: <strong>{{ rev.support_rating }}/5</strong>
+                  </span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="text-align: center; padding: 2.5rem 1rem;">
+            <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.92rem;">
+              No detailed reviews published yet for this installer.
+            </p>
+            <a href="{% url 'submit_vendor_review' vendor.id %}" class="btn btn-outline btn-sm">
+              Be the First to Leave a Review
+            </a>
+          </div>
+        {% endif %}
+
+      </div>
     </div>
 
     <!-- Right Column: Direct Consultation Booking Form -->
@@ -143,12 +259,12 @@
 
         <div class="form-group" style="margin-bottom: 1rem;">
           <label class="form-label">Phone Number *</label>
-          <input type="tel" name="customer_phone" class="form-control" required placeholder="+1 (555) 000-0000" value="{% if user.is_authenticated and user.profile.phone %}{{ user.profile.phone }}{% endif %}">
+          <input type="tel" name="customer_phone" class="form-control" required placeholder="+91 98765 43210" pattern="^(\+91[\-\s]?)?[6789]\d{9}$" title="Enter a valid 10-digit Indian phone number starting with +91 or 6-9" value="{% if user.is_authenticated and user.profile.phone %}{{ user.profile.phone }}{% endif %}">
         </div>
 
         <div class="form-group" style="margin-bottom: 1rem;">
           <label class="form-label">Property Address *</label>
-          <textarea name="installation_address" rows="2" class="form-control" required placeholder="Street address & ZIP">{% if user.is_authenticated and user.profile.address %}{{ user.profile.address }}{% endif %}</textarea>
+          <textarea name="installation_address" rows="2" class="form-control" required placeholder="House/Flat No., Street, City, PIN Code">{% if user.is_authenticated and user.profile.address %}{{ user.profile.address }}{% endif %}</textarea>
         </div>
 
         <button type="submit" class="btn btn-solar btn-lg" style="width: 100%; margin-top: 0.5rem;">
